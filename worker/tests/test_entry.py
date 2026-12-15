@@ -60,7 +60,9 @@ def call(env, path):
 
 
 def test_scheduled_stores_last_10_newest_first(env, riot):
-    asyncio.run(entry.Default().scheduled(None, env, None))
+    handler = entry.Default()
+    handler.env = env
+    asyncio.run(handler.scheduled(None, None, None))
     games = json.loads(env.KV.data["summary"])
     assert [g["champion"] for g in games] == [f"BR1_{n}" for n in range(10)]
     assert set(games[0]) == {"time", "champion", "result", "kills", "deaths", "assists", "cs_per_min"}

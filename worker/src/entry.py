@@ -29,7 +29,7 @@ async def refresh(env):
 
 class Default(WorkerEntrypoint):
     async def scheduled(self, controller, env, ctx):
-        await refresh(env)
+        await refresh(self.env)  # the runtime passes env as None here
 
     async def fetch(self, request):
         path = urlparse(request.url).path
