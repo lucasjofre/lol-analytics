@@ -1,0 +1,44 @@
+name: Entre filas iOS
+on:
+  push:
+    paths: ['ios/**', 'prototype/beaufortforlol-bold.otf', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compilar para iPhone
+        run: |
+          app=Payload/EntreFilas.app
+          mkdir -p "$app"
+          xcrun --sdk iphoneos swiftc -parse-as-library -O -target arm64-apple-ios17.0 ios/EntreFilas.swift -o "$app/EntreFilas"
+          cp prototype/beaufortforlol-bold.otf "$app/"
+          cat > "$app/Info.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict>
+            <key>CFBundleIdentifier</key><string>app.entrefilas.ios</string>
+            <key>CFBundleName</key><string>Entre filas</string>
+            <key>CFBundleExecutable</key><string>EntreFilas</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleShortVersionString</key><string>0.1.0</string>
+            <key>CFBundleVersion</key><string>${{ github.run_number }}</string>
+            <key>CFBundleSupportedPlatforms</key><array><string>iPhoneOS</string></array>
+            <key>MinimumOSVersion</key><string>17.0</string>
+            <key>UIDeviceFamily</key><array><integer>1</integer></array>
+            <key>UILaunchScreen</key><dict/>
+            <key>UIAppFonts</key><array><string>beaufortforlol-bold.otf</string></array>
+          </dict></plist>
+          PLIST
+          plutil -lint "$app/Info.plist"
+          codesign --force --sign - "$app"
+          codesign --verify --strict "$app"
+          zip -qr EntreFilas.ipa Payload
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: EntreFilas
+          path: EntreFilas.ipa
