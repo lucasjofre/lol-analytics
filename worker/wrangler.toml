@@ -1,0 +1,16 @@
+name = "lol-summary"
+main = "src/entry.py"
+compatibility_flags = ["python_workers"]
+compatibility_date = "2026-12-15"
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[[kv_namespaces]]
+binding = "KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"  # from `wrangler kv namespace create KV`
+
+# Not secret. RIOT_API_KEY is a Worker secret and never appears in this file.
+[vars]
+RIOT_ID = "Humper#humpe"
+REGION = "americas"  # Match-V5 routing region for the account's platform (br1 -> americas)
