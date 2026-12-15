@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entre filas • Replay de Elise</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--blue:#55e4ee;--red:#ff827d;--gold:#ffd38a;--muted:#a1b2bb;--edge:#28373f}
+body{margin:0;color:#eff6f6;background:radial-gradient(ellipse at top left,#132932,#0a1016 65%);font:14px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1150px,96%);margin:auto;padding:20px 0}
+header,.row,.controls,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{margin-bottom:18px}
+h1,h2,p{margin:0}
+h1{letter-spacing:-1px;font-size:26px}
+h2{font-size:18px;letter-spacing:-.5px}
+small,.tag{font-size:11px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted)}
+.tag{color:var(--gold)}
+.dim,footer{color:var(--muted);font-size:12px}
+button,select{font:inherit;color:inherit;background:#1d2b34;border:1px solid transparent;border-radius:10px;padding:8px 12px;cursor:pointer}
+button:hover,select:hover{border-color:#7a939e}
+button[aria-pressed=true]{background:#fff0ce10;border-color:#e5b976;color:var(--gold)}
+.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}
+section,aside{min-width:0;border:1px solid var(--edge);background:#101a22;border-radius:20px;overflow:hidden}
+.stage{position:relative;overflow:hidden;background:#07151a}
+canvas{display:block;width:100%}
+#map{height:clamp(420px,56vh,650px)}
+.overlay{position:absolute;top:13px;left:13px;pointer-events:none;padding:9px 14px;background:#07151aeb;border:1px solid #52646766;border-radius:12px}
+#clock{font:700 24px monospace}
+#score{font-size:17px;font-weight:750}
+#toast{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#081017ed;padding:9px 14px;border-radius:9px;border:1px solid currentColor;font-weight:650;pointer-events:none}
+#camera{position:absolute;right:13px;top:13px;font-size:12px;background:#091820e8}
+#debug{position:absolute;right:13px;top:57px;font-size:12px;background:#091820ed}
+.legend[hidden]{display:none}
+.legend{padding:10px 16px;flex-wrap:wrap;font-size:12px;background:#0b141b}
+.blue{color:var(--blue)}.red{color:var(--red)}
+.controls{padding:12px 15px;flex-wrap:wrap}
+#play{background:var(--blue);color:#07151a;font-weight:750;min-width:92px}
+select{max-width:135px}
+input{width:100%;cursor:pointer;accent-color:var(--gold);margin:0}
+aside{display:flex;flex-direction:column;padding:18px;gap:12px}
+#moments{display:grid;gap:6px}
+#moments button{width:100%;text-align:left;padding:9px 12px}
+#moments b{font-size:16px}
+#feed{min-height:180px;flex:1;position:relative;overflow:auto;scrollbar-width:thin;scrollbar-color:#374953 transparent}
+#list{position:absolute;inset:0}
+#list button{display:flex;align-items:center;gap:10px;width:100%;background:transparent;text-align:left;border-radius:8px;padding:9px 6px}
+#list button.active{background:#25353f;box-shadow:inset 3px 0 var(--gold)}
+#list time{color:var(--muted);font:12px monospace}
+#list .kill{display:flex;align-items:flex-end;justify-content:flex-end;gap:4px;flex:1;padding:5px 8px;background:linear-gradient(90deg,transparent,var(--tint));border-right:2px solid currentColor;border-radius:4px}
+.kill img{width:32px;border:1px solid #080f16;box-shadow:0 0 0 1px #ffffff35;border-radius:3px}
+.kill img.assist{width:21px}
+.kill svg{width:23px;align-self:center;margin:0 3px;fill:currentColor}
+.kill .objective{height:32px;object-fit:contain;background:#09151e;padding:2px}
+.kill .camp{margin-right:auto;align-self:center;color:#c6d6df;font-size:12px}
+#list button.future{opacity:.72}
+#list span:last-child{font-size:13px}
+.graph{padding:14px 18px;margin-top:14px}
+#chart{height:112px;cursor:crosshair;touch-action:none}
+footer{margin:16px 2px;line-height:1.7}
+@media(max-width:800px){
+.layout{grid-template-columns:1fr}
+#map{height:min(94vw,520px)}
+#feed{min-height:230px}
+h1{font-size:21px}
+header{flex-wrap:wrap}
+.controls{gap:6px;padding:10px}
+.controls button,select{padding:8px}
+#camera{max-width:106px}
+.overlay{padding:5px 9px;top:8px;left:8px}
+#clock{font-size:19px}
+#score{font-size:14px}
+#toast{font-size:12px}
+}
+</style>
+<main>
+<header><div><div class="tag">Entre filas &nbsp; / &nbsp; Replay tático</div><h1>Elise <span class="dim"> · </span> Selva</h1></div>
+<div style="text-align:right"><b>Escolha alternada · 42:33</b><div class="dim">BR1_3314453300 &nbsp; / &nbsp; Match-V5</div></div></header>
+<div class="layout">
+<section>
+<div class="stage">
+<canvas id="map" aria-label="Reconstrução tática com posições estimadas"></canvas>
+<div class="overlay"><div id="clock"></div><div id="score"></div><div class="dim">Saldo de ouro ≈</div></div>
+<button id="camera" aria-pressed="true">Câmera automática</button>
+<button id="debug" aria-pressed="false">Depuração</button>
+<div id="toast"></div>
+</div>
+<div class="legend"><span class="blue">● Seu time</span><span class="red">● Rivais</span><span class="tag">◎ Elise</span><span class="dim">··· Trajeto estimado</span></div>
+<div class="legend" id="debugLegend" hidden><b id="segment"></b><span style="color:#5ae5a0">■ Livre</span><span class="red">■ Bloqueado</span><span style="color:#ffdd52">━ Rota</span><span style="color:#82baff">● Posições da Riot</span><div id="jungle" style="width:100%;line-height:1.7"></div></div>
+<div class="controls">
+<input type="range" id="seek" min="0" step=".01" aria-label="Tempo da partida">
+<button id="restart" title="Reiniciar trecho">↺</button>
+<button id="prev" aria-label="Evento anterior">◀</button>
+<button id="play">▶ Assistir</button>
+<button id="next" aria-label="Próximo evento">▶</button>
+<select id="speed" aria-label="Velocidade"><option selected>Cinema</option><option>1×</option><option>2×</option><option>4×</option><option>8×</option><option>16×</option></select>
+<select id="focus" aria-label="Foco da câmera"><option value="0">Todos</option></select>
+</div>
+</section>
+<aside>
+<div class="row"><h2>Momentos-chave</h2><button id="all">Jogo inteiro</button></div>
+<div id="moments"></div>
+<div class="row"><small id="total"></small><span class="dim">Clique para rever</span></div>
+<div id="feed"><div id="list"></div></div>
+</aside>
+</div>
+<section class="graph"><div class="row"><h2>Vantagem de ouro</h2><span class="dim">Clique ou arraste na curva</span></div><canvas id="chart"></canvas></section>
+<footer><button id="import">Carregar retratos</button> <input hidden multiple type="file" accept="image/png" id="files">
+<span id="loaded" role="status"></span><br>
+Selva estimada por CS e posição · Confiança baixa aparece só na depuração. Objetivos épicos destacados a partir de 60 s antes do abate, até o fim do evento.<br>
+Reconstrução pós-jogo · As rotas usam a grade estática AIPath_SRX_3 com passagens por equipe. As paredes da ilustração podem divergir da grade. Os impactos e pontos azuis preservam as coordenadas da Riot. O percurso entre amostras e o momento de retorno à base são estimados. O saldo de ouro é interpolado entre amostras.<br>
+Entre filas is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</footer>
+</main>
+<script src="partida.js"></script>
+<script src="imagens.js"></script>
+<script src="navegacao.js"></script>
+<script src="rotas.js"></script>
+<script src="selva.js"></script>
+<script>
+const byId = id => document.getElementById(id)
+const {frames,players,events} = match
+events.sort((a,b)=>a.t-b.t)
+const end = frames.at(-1).t
+const blue='#55e4ee', red='#ff827d', gold='#ffd38a'
+const teamColor = team => team===100 ? blue : red
+const time = t => String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')
+const amount = value => (value>0?'+':'')+Math.round(value).toLocaleString('pt-BR')
+const nameOf = id => players[id-1]?.name || 'Tropas'
+const monsters={DRAGON:'Dragão',HORDE:'Vastilarva',RIFTHERALD:'Arauto',BARON_NASHOR:'Barão'}
+for(const e of events){
+  e.team = e.killerTeamId || (e.teamId ? 300-e.teamId : players[e.killerId-1]?.team || 300-players[e.victimId-1].team)
+  e.symbol = e.victimId?'⚔':e.monsterType?'◆':'♜'
+  e.target = e.victimId?nameOf(e.victimId):e.monsterType?monsters[e.monsterType]:e.buildingType==='TOWER_BUILDING'?'Torre':'Inibidor'
+  e.label = nameOf(e.killerId)+' → '+e.target
+}
+for(const f of frames) f.balance=f.p.reduce((sum,p,i)=>sum+(i<5?1:-1)*p[2],0)
+const windows=frames.slice(3).map((b,i)=>{
+  const a=frames[i]
+  return {start:a.t,end:b.t,delta:b.balance-a.balance,cross:a.balance>0 && b.balance<0}
+}).sort((a,b)=>a.delta-b.delta)
+const moments=[windows[0],windows.find(w=>w.cross),windows.at(-1)]
+const titles=['Maior queda','Perda da liderança','Maior recuperação']
+const buttons=byId('moments')
+moments.forEach((w,i)=>{
+  const b=document.createElement('button')
+  b.innerHTML='<div class="row"><span>'+titles[i]+'</span><b style="color:'+(w.delta>0?blue:red)+'">'+amount(w.delta)+'</b></div><div class="dim">'+time(w.start)+' – '+time(w.end)+'</div>'
+  b.onclick=()=>choose(w,true)
+  buttons.append(b)
+})
+const whole={start:0,end}
+const seek=byId('seek'), feed=byId('feed'), list=byId('list'), focusSelect=byId('focus')
+for(const p of players) focusSelect.add(new Option(p.name,p.id))
+let clip, t=0, playing=false, current=-1, auto=true, focusId=0
+function play(active){
+  playing=active
+  byId('play').textContent=playing?'Ⅱ Pausar':'▶ Assistir'
+}
+function choose(w,active){
+  offsets.clear()
+  clip=w
+  t=w.start
+  seek.min=w.start
+  seek.max=w.end
+  current=-2
+  Array.from(buttons.children).forEach((b,i)=>b.setAttribute('aria-pressed',moments[i]===w))
+  byId('all').setAttribute('aria-pressed',w===whole)
+  list.replaceChildren()
+  feedEvents.forEach((e,i)=>{
+    if(e.t<w.start || e.t>w.end) return
+    const button=document.createElement('button')
+    button.dataset.index=i
+    const assists=(e.assistingParticipantIds || []).filter(id=>players[id-1].team===e.team)
+    const portrait=(id,role)=>'<img class="'+role+'" src="'+artwork[nameOf(id).toLowerCase()]+'" alt="'+nameOf(id)+'">'
+    const icon=e.camp?.marker.icon || ({AIR_DRAGON:'dragon_cloud',HEXTECH_DRAGON:'dragon_hextech',WATER_DRAGON:'dragon_ocean',HORDE:'grub',BARON_NASHOR:'baron',RIFTHERALD:'riftherald',TOWER_BUILDING:'tower',INHIBITOR_BUILDING:'inhibitor'})[e.monsterSubType || e.monsterType || e.buildingType]
+    const target=e.victimId?portrait(e.victimId,'victim'):'<img class="objective" data-icon="'+icon+(e.teamId || '')+'" src="'+(structures.get(icon+e.teamId)?.toDataURL() || artwork[icon])+'" alt="'+e.target+'">'
+    const neutral=e.team===300
+    const tint=neutral?'#98733780':e.team===100?'#1768a880':'#ae364780'
+    const killer=e.killerId?portrait(e.killerId,'killer'):neutral?'Arauto':'Tropas'
+    const label=e.camp?'<span class="camp">'+e.target+'</span>':''
+    button.title=(neutral?'Arauto sem equipe':e.label)+(assists.length?' · Assistências: '+assists.map(nameOf).join(', '):'')
+    button.setAttribute('aria-label',time(e.t)+' '+button.title)
+    button.innerHTML='<time>'+(e.camp?'≈':'')+time(e.t)+'</time><span class="kill" style="color:'+(neutral?gold:teamColor(e.team))+';--tint:'+tint+'">'+label+assists.map(id=>portrait(id,'assist')).join('')+killer+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2l-1 6-10 9-4-4L16 3zM4 11l9 9-2 2-3.5-3.5L4 22l-2-2 3.5-3.5L2 13z"/></svg>'+target+'</span>'
+    button.onclick=()=>jump(e.t)
+    list.append(button)
+  })
+  byId('total').textContent=list.children.length+' eventos'
+  feed.scrollTop=0
+  play(active)
+}
+function jump(value){
+  offsets.clear()
+  if(value<clip.start || value>clip.end) choose(whole,false)
+  t=value
+  play(false)
+}
+byId('all').onclick=()=>choose(whole,false)
+byId('restart').onclick=()=>jump(clip.start)
+byId('prev').onclick=()=>jump(feedEvents.findLast(e=>e.t<t-.02)?.t??0)
+byId('next').onclick=()=>jump(feedEvents.find(e=>e.t>t+.02)?.t??end)
+seek.oninput=()=>jump(+seek.value)
+function toggle(){
+  if(t>=clip.end)t=clip.start
+  play(!playing)
+}
+byId('play').onclick=toggle
+document.onkeydown=e=>{
+  if(e.code==='Space' && e.target===document.body){e.preventDefault();toggle()}
+}
+function setCamera(enabled){
+  auto=enabled
+  byId('camera').setAttribute('aria-pressed',auto)
+  byId('camera').textContent=auto?'Câmera automática':'Mapa inteiro'
+}
+byId('camera').onclick=()=>{
+  setCamera(!auto)
+}
+focusSelect.onchange=()=>{
+  focusId=+focusSelect.value
+  if(debugLegend.hidden)setCamera(true)
+}
+const anchors=players.map((player,j)=>{
+  const deaths=events.filter(e=>e.victimId===player.id)
+  const alive=at=>!deaths.some(e=>e.t<=at && at<e.respawn)
+  const track=frames.filter(f=>alive(f.t)).map(f=>({t:f.t,x:f.p[j][0],y:f.p[j][1]}))
+  player.returns=deaths.map(e=>e.respawn)
+  for(const e of deaths){
+    track.push({t:e.t,...e.position,death:true})
+    if(!frames.some(f=>f.t===e.respawn))track.push({...track[0],t:e.respawn})
+  }
+  for(const e of events){
+    if(!e.victimId || !alive(e.t))continue
+    const killer=e.killerId===player.id
+    if(!killer && !e.assistingParticipantIds?.includes(player.id))continue
+    const previous=track.filter(p=>p.t<e.t).reduce((a,b)=>a.t>b.t?a:b)
+    const dx=previous.x-e.position.x, dy=previous.y-e.position.y
+    const distance=Math.hypot(dx,dy)
+    const travel=Math.min(Math.max(0,distance-(killer?350:750)),(e.t-previous.t)*440)
+    const ratio=distance ? 1-travel/distance : 0
+    track.push({t:e.t,x:e.position.x+dx*ratio,y:e.position.y+dy*ratio,estimated:true})
+  }
+  return track.sort((a,b)=>a.t-b.t)
+})
+estimateJungle(anchors)
+const feedEvents=events.concat(estimates.filter(e=>e.confidence!=='Baixa').map(({j,camp,t,confidence})=>{
+  const target=camp.side===0?camp.name.replace('Rio','Aronguejo'):camp.marker.icon==='smallcamp'?camp.name:'Buff '+camp.name
+  return {t,camp,target,killerId:j+1,team:players[j].team,label:nameOf(j+1)+' → '+target+' · Estimativa '+confidence.toLowerCase()}
+})).sort((a,b)=>a.t-b.t)
+const tracks=routeTracks(anchors,players)
+function trackIndex(track,at){
+  let lo=0,hi=track.length-1
+  while(lo<hi){
+    const mid=(lo+hi)>>1
+    if(track[mid].t<at)lo=mid+1
+    else hi=mid
+  }
+  return lo
+}
+function position(track,at){
+  const index=trackIndex(track,at)
+  if(index===0)return [track[0].x,track[0].y]
+  const a=track[index-1],b=track[index]
+  if((b.death && at===b.t) || (a.death && at<b.t))return null
+  const progress=(at-a.t)/(b.t-a.t)
+  return [a.x+(b.x-a.x)*progress,a.y+(b.y-a.y)*progress]
+}
+function sample(at){
+  const i=Math.max(1,frames.findIndex(f=>f.t>=at))
+  const a=frames[i-1], b=frames[i]
+  const fraction=(at-a.t)/(b.t-a.t)
+  return {balance:a.balance+(b.balance-a.balance)*fraction,
+    points:tracks.map(track=>position(track,at))}
+}
+function path(c,points,color,width){
+  c.beginPath()
+  points.forEach(([x,y])=>c.lineTo(x,y))
+  c.strokeStyle=color
+  c.lineWidth=width
+  c.stroke()
+}
+function circle(c,x,y,r,color,stroke=0){
+  c.beginPath()
+  c.arc(x,y,r,0,Math.PI*2)
+  if(stroke){c.strokeStyle=color;c.lineWidth=stroke;c.stroke()}
+  else {c.fillStyle=color;c.fill()}
+}
+const images=new Map()
+const structures=new Map()
+artwork.hd='original-hd.svg'
+for(const [key,src] of Object.entries(artwork)){
+  const image=new Image()
+  image.onload=()=>{
+    images.set(key,image)
+    if(['tower','inhibitor','nexus'].includes(key)){
+      for(const team of [100,200]){
+        const icon=document.createElement('canvas')
+        icon.width=image.width
+        icon.height=image.height
+        const ctx=icon.getContext('2d')
+        ctx.fillStyle=team===100?'#44baff':'#ff5858'
+        ctx.fillRect(0,0,icon.width,icon.height)
+        ctx.globalCompositeOperation='multiply'
+        ctx.drawImage(image,0,0)
+        ctx.globalCompositeOperation='destination-in'
+        ctx.drawImage(image,0,0)
+        structures.set(key+team,icon)
+        for(const img of list.querySelectorAll('[data-icon="'+key+team+'"]'))img.src=icon.toDataURL()
+      }
+    }
+    byId('loaded').textContent='Imagens do replay · '+images.size+'/'+Object.keys(artwork).length
+  }
+  image.src=src
+}
+const mapX=x=>(x+120)/14990
+const mapY=y=>1-(y+120)/15100
+byId('import').onclick=()=>byId('files').click()
+byId('files').onchange=async ({target})=>{
+  for(const file of target.files){
+    const key=file.name.toLowerCase().replace(/\.png$/,'')
+    if(!players.some(p=>p.name.toLowerCase()===key))continue
+    const image=await createImageBitmap(file).catch(()=>null)
+    if(image)images.set(key,image)
+  }
+  target.value=''
+}
+const canvas=byId('map'), chart=byId('chart')
+function context(surface){
+  const ratio=Math.min(devicePixelRatio,surface===canvas?3:2)
+  const w=surface.clientWidth,h=surface.clientHeight
+  if(surface.width!==Math.round(w*ratio)||surface.height!==Math.round(h*ratio)){
+    surface.width=Math.round(w*ratio)
+    surface.height=Math.round(h*ratio)
+  }
+  const c=surface.getContext('2d')
+  c.setTransform(ratio,0,0,ratio,0,0)
+  c.clearRect(0,0,w,h)
+  return c
+}
+function graph(balance){
+  const c=context(chart), w=chart.clientWidth,h=chart.clientHeight
+  const x=at=>10+at/end*(w-20), y=v=>30-v/240
+  c.fillStyle='#ffcd8120'
+  c.fillRect(x(clip.start),0,x(clip.end)-x(clip.start),h-20)
+  path(c,[[10,y(0)],[w-10,y(0)]],'#52616c',1)
+  for(const f of frames.slice(1)){
+    const a=frames[frames.indexOf(f)-1]
+    path(c,[[x(a.t),y(a.balance)],[x(f.t),y(f.balance)]],f.balance>0?blue:red,2.5)
+  }
+  c.font='11px system-ui'
+  c.fillStyle='#b4c1c6'
+  for(let i=0;i<=40;i+=5)c.fillText(i+'′',x(i*60)-5,h-2)
+  for(const w of moments)circle(c,x(w.end),y(frames.find(f=>f.t===w.end).balance),4,gold)
+  path(c,[[x(t),0],[x(t),h-18]],gold,1)
+  circle(c,x(t),y(balance),5,'#fff')
+}
+function scrub(e){
+  const at=Math.max(0,Math.min(end,(e.clientX-chart.getBoundingClientRect().left-10)/(chart.clientWidth-20)*end))
+  const chosen=moments.find(w=>Math.abs(w.end-at)<end*9/chart.clientWidth)
+  if(e.type==='pointerdown' && chosen) choose(chosen,true)
+  else jump(at)
+}
+chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);scrub(e)}
+chart.onpointermove=e=>{if(chart.hasPointerCapture(e.pointerId) && e.buttons) scrub(e)}
+let cameraX=.5,cameraY=.5,zoom=1
+const offsets=new Map()
+const debugLegend=byId('debugLegend')
+let previousCamera
+byId('debug').onclick=()=>{
+  if(debugLegend.hidden)previousCamera=auto
+  debugLegend.hidden=!debugLegend.hidden
+  setCamera(debugLegend.hidden ? previousCamera : false)
+  offsets.clear()
+  document.querySelector('.legend').hidden=!debugLegend.hidden
+  byId('debug').setAttribute('aria-pressed',!debugLegend.hidden)
+}
+const overlay=document.createElement('canvas')
+overlay.width=nav.width
+overlay.height=nav.height
+function drawNavigation(c,project){
+  const j=(focusId || 2)-1
+  const player=players[j]
+  if(overlay.dataset.team!==String(player.team)){
+    const layer=overlay.getContext('2d')
+    passable[player.team].forEach((free,i)=>{
+      layer.fillStyle=free?'#299969':'#b33d46'
+      layer.fillRect(i%nav.width,nav.height-1-Math.floor(i/nav.width),1,1)
+    })
+    overlay.dataset.team=player.team
+  }
+  const [left,bottom]=project([nav.x,nav.y])
+  const [right,top]=project([nav.x+nav.width*nav.size,nav.y+nav.height*nav.size])
+  c.save()
+  c.imageSmoothingEnabled=false
+  c.globalAlpha=.54
+  c.drawImage(overlay,left,top,right-left,bottom-top)
+  c.restore()
+  const index=Math.min(frames.length-1,frames.findLastIndex(f=>f.t<=t)+1)
+  const a=frames[index-1], b=frames[index]
+  byId('segment').textContent=player.name+' · '+time(a.t)+' – '+time(b.t)
+  const gain=farm[index][j][0]-farm[index-1][j][0]
+  const rows=['Selva · +'+gain+' CS da Riot · Confiança estimada']
+  const [monsters,buffs,cs]=invasions[j]
+  rows.push('Selva inimiga na partida · '+monsters+' monstros · '+cs+' CS · Buffs roubados: '+buffs)
+  for(const e of estimates){
+    if(e.j!==j || e.t<=a.t || e.t>b.t)continue
+    const color={Alta:'#5ae5a0',Média:'#ffdd52',Baixa:'#ff9888'}[e.confidence]
+    const [x,y]=project([e.camp.marker.x,e.camp.marker.y])
+    circle(c,x,y,11,color,2)
+    const side=e.camp.side ? (e.camp.side===100?' (lado azul)':' (lado vermelho)') : ''
+    rows.push('<span style="color:'+color+'">● '+e.confidence+'</span> · ≈ '+time(e.t)+' '+e.camp.name+side+' · '+e.reason)
+  }
+  const report=byId('jungle')
+  if(report.dataset.segment!==byId('segment').textContent){
+    report.dataset.segment=byId('segment').textContent
+    report.innerHTML=rows.join('<br>')
+  }
+  const track=tracks[j]
+  const route=[]
+  for(let i=trackIndex(track,a.t);i<track.length && track[i].t<=b.t;i++){
+    const point=track[i]
+    route.push(project([point.x,point.y]))
+    if(point.death || point.t===b.t){
+      path(c,route,'#ffdd52',3)
+      route.length=0
+    }
+  }
+  for(const f of [a,b]){
+    const [x,y]=project(f.p[j])
+    circle(c,x,y,6,'#287eff')
+    circle(c,x,y,6,'white',1.5)
+  }
+}
+function draw(dt,now){
+  const c=context(canvas), w=canvas.clientWidth,h=canvas.clientHeight
+  const frame=sample(t)
+  const i=feedEvents.findLastIndex(e=>e.t<=t)
+  const last=events.findLast(e=>e.t<=t)
+  if(i!==current){
+    current=i
+    for(const button of list.children){
+      const n=+button.dataset.index
+      button.className=n===i?'active':n>i?'future':''
+      if(n===i)feed.scrollTop=button.offsetTop-feed.clientHeight*.36
+    }
+  }
+  const recent=last && t-last.t<(last.victimId?3:8) && last.t>=clip.start
+  let weight=0, centerX=0, centerY=0
+  for(const event of events){
+    if(event.t<clip.start || event.t>clip.end || Math.abs(event.t-t)>22)continue
+    const proximity=Math.exp(-(((event.t-t-1)/7)**2))
+    weight+=proximity
+    centerX+=event.position.x*proximity
+    centerY+=event.position.y*proximity
+  }
+  const point=frame.points[focusId-1] ?? (weight?[centerX/weight,centerY/weight]:null)
+  const follow=auto && point
+  const ease=1-Math.exp(-dt*3)
+  const intensity=focusId?1:1-Math.exp(-weight*2)
+  const clamp=v=>Math.max(.28,Math.min(.72,v))
+  cameraX+=(.5+(follow?(clamp(mapX(point[0]))-.5)*intensity:0)-cameraX)*ease
+  cameraY+=(.5+(follow?(clamp(mapY(point[1]))-.5)*intensity:0)-cameraY)*ease
+  zoom+=(1+(follow ? 0.82*intensity : 0)-zoom)*ease
+  const size=Math.min(w,h)*zoom
+  const left=w/2-cameraX*size,top=h/2-cameraY*size
+  const project=([x,y])=>[left+mapX(x)*size,top+mapY(y)*size]
+  const [mapLeft,bottom]=project([nav.x,nav.y])
+  const [right,mapTop]=project([nav.x+nav.width*nav.size,nav.y+nav.height*nav.size])
+  if(images.has('hd'))c.drawImage(images.get('hd'),mapLeft,mapTop,right-mapLeft,bottom-mapTop)
+  const shade=c.createRadialGradient(w/2,h/2,h*.15,w/2,h/2,Math.max(w,h)*.64)
+  shade.addColorStop(0,'#05111910')
+  shade.addColorStop(1,'#030914cf')
+  c.fillStyle=shade
+  c.fillRect(0,0,w,h)
+  if(!debugLegend.hidden)drawNavigation(c,project)
+  for(const marker of debugLegend.hidden ? markers : []){
+    const camp=camps.find(p=>p.marker===marker)
+    if(camp && (t<camp.spawn || camp.clears.some(e=>t>=e.t && t<e.ready)))continue
+    const image=marker.team?structures.get(marker.icon+marker.team):images.get(marker.icon)
+    if(!image || t<marker.start || t>=marker.end)continue
+    const [x,y]=project([marker.x,marker.y])
+    const radius=({nexus:15,inhibitor:9,tower:10.5,smallcamp:6.5,blue:10,red:10}[marker.icon] ?? 14)*Math.min(1.25,size/520)
+    c.save()
+    c.globalAlpha=marker.team || marker.start ? 1 : .78
+    if(marker.start){
+      circle(c,x,y,radius,'#08161c')
+      circle(c,x,y,radius,gold,1.5)
+    }
+    c.drawImage(image,x-radius,y-radius,2*radius,2*radius)
+    c.restore()
+  }
+  c.setLineDash([3,4])
+  for(const [j,track] of tracks.entries()){
+    if(!frame.points[j]){
+      offsets.delete(j+1)
+      continue
+    }
+    if(!debugLegend.hidden)continue
+    const start=Math.max(0,t-20)
+    const trail=[frame.points[j]]
+    let interrupted=false
+    for(let k=trackIndex(track,t)-1;k>=0 && track[k].t>start;k--){
+      if(track[k].death){
+        interrupted=true
+        break
+      }
+      trail.push([track[k].x,track[k].y])
+    }
+    const tail=position(track,start)
+    if(tail && !interrupted)trail.push(tail)
+    path(c,trail.map(project),teamColor(players[j].team)+'bb',2)
+  }
+  c.setLineDash([])
+  const units=players.filter(p=>frame.points[p.id-1] && (debugLegend.hidden || p.id===(focusId || 2))).map(p=>({...p,pos:project(frame.points[p.id-1])}))
+  const radius=w<450?11:15
+  for(const p of units){
+    const offset=offsets.get(p.id) || [0,0]
+    p.x=p.pos[0]+offset[0]*.86
+    p.y=p.pos[1]+offset[1]*.86
+  }
+  for(let pass=0;pass<5;pass++){
+    for(const a of units)for(const b of units){
+      if(a.id>=b.id)continue
+      const dx=b.x-a.x,dy=b.y-a.y
+      const distance=Math.hypot(dx,dy)
+      const push=Math.max(0,radius*2.35-distance)/2
+      const x=distance ? push*dx/distance : push
+      const y=distance ? push*dy/distance : 0
+      a.x-=x
+      a.y-=y
+      b.x+=x
+      b.y+=y
+    }
+  }
+  for(const p of units){
+    const [x,y]=p.pos
+    const [ox,oy]=offsets.get(p.id) || [p.x-x,p.y-y]
+    const blend=1-Math.exp(-dt*14)
+    const px=x+ox+(p.x-x-ox)*blend
+    const py=y+oy+(p.y-y-oy)*blend
+    offsets.set(p.id,[px-x,py-y])
+    const returned=p.returns.findLast(at=>at<=t)
+    c.globalAlpha=returned ? Math.min(1,.12+(t-returned)/1.2) : 1
+    const color=teamColor(p.team)
+    path(c,[[x,y],[px,py]],color,1)
+    circle(c,x,y,2,color)
+    if(p.id===2 || p.id===focusId)circle(c,px,py,radius+4+Math.sin(now/240),gold,1.6)
+    c.shadowBlur=12
+    c.shadowColor=color
+    circle(c,px,py,radius,'#07151d')
+    c.shadowBlur=0
+    circle(c,px,py,radius,color,2)
+    c.textAlign='center'
+    c.font='bold '+(radius-1)+'px system-ui'
+    c.fillStyle='#fff'
+    const portrait=images.get(p.name.toLowerCase())
+    if(portrait){
+      c.save()
+      c.clip()
+      c.drawImage(portrait,px-radius,py-radius,radius*2,radius*2)
+      c.restore()
+    }else c.fillText(p.name.slice(0,2),px,py+4)
+    if(w>440 || p.id===focusId || p.id===2){
+      c.font='bold 11px system-ui'
+      c.lineWidth=3
+      c.strokeStyle='#071319'
+      c.strokeText(p.name,px,py+radius+14)
+      c.fillText(p.name,px,py+radius+14)
+    }
+  }
+  c.globalAlpha=1
+  c.textAlign='center'
+  for(const e of events){
+    const age=t-e.t
+    if(age<0 || age>(e.victimId?3:12) || e.t<clip.start)continue
+    const [x,y]=project([e.position.x,e.position.y])
+    if(e.victimId){
+      const portrait=images.get(e.target.toLowerCase())
+      c.save()
+      c.globalAlpha=.9*Math.min(1,3-age)
+      circle(c,x,y,radius,'#333c45')
+      c.clip()
+      c.filter='grayscale(100%)'
+      if(portrait)c.drawImage(portrait,x-radius,y-radius,radius*2,radius*2)
+      c.restore()
+      continue
+    }
+    const color=e.monsterType?gold:teamColor(e.team)
+    c.save()
+    c.globalAlpha=Math.max(0,1-age/12)
+    c.shadowColor=color
+    c.shadowBlur=12
+    for(let n=0;n<3;n++){
+      const phase=(age*.22+n/3)%1
+      c.globalAlpha=(1-phase)*(1-age/12)
+      circle(c,x,y,12+phase*58,color,2)
+    }
+    c.globalAlpha=1-age/12
+    for(let n=0;n<18;n++){
+      const angle=n*2.4
+      const distance=14+(n%6+2)*8*(1-Math.exp(-age))
+      circle(c,x+Math.cos(angle)*distance,y+Math.sin(angle)*distance,1.8,color)
+    }
+    circle(c,x,y,13,'#10151b')
+    circle(c,x,y,14,color,2)
+    c.fillStyle=color
+    c.font='bold 17px system-ui'
+    c.fillText(e.symbol,x,y+6)
+    c.restore()
+  }
+  const toast=byId('toast')
+  toast.hidden=!recent
+  if(recent){
+    toast.textContent=time(last.t)+'   '+last.symbol+'   '+last.label
+    toast.style.color=teamColor(last.team)
+  }
+  byId('clock').textContent=time(t)
+  byId('score').textContent=amount(frame.balance)
+  byId('score').style.color=frame.balance<0?red:blue
+  seek.value=t
+  graph(frame.balance)
+}
+choose(moments[0],false)
+let previous=performance.now()
+function animate(now){
+  const dt=Math.max(0,Math.min((now-previous)/1000,.1))
+  previous=now
+  if(playing){
+    const speed=byId('speed').value
+    const distance=events.reduce((min,e)=>Math.min(min,Math.abs(e.t-t)),Infinity)
+    let rate=parseFloat(speed)
+    if(speed==='Cinema'){
+      rate=1+7*(1-Math.exp(-((distance/4)**2)))
+      for(const track of tracks){
+        const index=trackIndex(track,t)
+        const a=track[index-1],b=track[index]
+        if(!a || a.death)continue
+        const velocity=Math.hypot(b.x-a.x,b.y-a.y)/(b.t-a.t)
+        if(velocity>700)rate=Math.min(rate,620/velocity)
+      }
+    }
+    t=Math.min(clip.end,t+dt*rate)
+    if(t>=clip.end)play(false)
+  }
+  draw(dt,now)
+  requestAnimationFrame(animate)
+}
+requestAnimationFrame(animate)
+</script>
+</html>

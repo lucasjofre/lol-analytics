@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entre filas · Ajustar mapa</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#f3f7fa;background:#091219;font:14px/1.5 system-ui,sans-serif}
+main{display:grid;grid-template-columns:1fr 310px;height:100dvh}
+aside{background:#101c25;border-left:1px solid #283845;padding:24px;overflow:auto}
+h1{font-size:24px;letter-spacing:-.7px;margin:4px 0 18px}
+small{font-size:11px;letter-spacing:1.3px;color:#f5cb8c;font-weight:700}
+p{color:#aec1cc;font-size:13px}
+button,select{padding:10px;border-radius:9px;border:1px solid #31434f;color:inherit;background:#1a2a36;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:#56dbdf}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;align-items:center;gap:7px;margin:12px 0}
+.row button{flex:1}
+#zoom{width:64px;text-align:center;font-variant-numeric:tabular-nums}
+select,#save{width:100%}
+#save{background:#62e2df;color:#062127;font-weight:750}
+#status{color:#98e9ec;font-size:13px;margin:12px 0;min-height:42px}
+#coords{font:14px monospace;color:#d5e3eb;padding:12px 0}
+hr{border:none;border-top:1px solid #2b3a46;margin:22px 0}
+#view{position:relative;overflow:hidden;touch-action:none;cursor:grab;background:#060f15}
+#map{position:absolute;background-size:100% 100%;box-shadow:0 0 0 1px #473e2a}
+canvas{position:absolute;transform:translate(-50%,-50%);cursor:move;touch-action:none}
+canvas:hover,canvas.selected{outline:1px dashed #ffdb88;outline-offset:1px;z-index:2}
+canvas.selected{outline:2px solid #ffdb88}
+@media(max-width:760px){main{grid-template-columns:1fr;grid-template-rows:57dvh 1fr}aside{padding:12px 18px}h1{font-size:19px;margin:0}hr{margin:10px 0}}
+</style>
+<main>
+<div id="view"><div id="map"></div></div>
+<aside>
+<small>ENTRE FILAS · EDIÇÃO LOCAL</small>
+<h1>Ajustar mapa</h1>
+<div class="row"><button id="minus" aria-label="Diminuir zoom">−</button><b id="zoom"></b><button id="plus" aria-label="Aumentar zoom">+</button><button id="fit">Enquadrar</button></div>
+<p>Use a roda do mouse para ampliar. Arraste o fundo para mover o mapa.</p>
+<hr>
+<label for="choice">Marcador</label>
+<select id="choice"><option value="">Selecione no mapa</option></select>
+<div id="coords"></div>
+<label for="pit">Prévia do covil superior</label>
+<select id="pit"><option value="baron">Barão</option><option value="riftherald">Arauto</option><option value="grub">Vastilarvas</option></select>
+<p>Arraste um ícone ou use as setas para ajustar uma unidade por vez. Com Shift, o passo é de 10 unidades.</p>
+<hr>
+<div class="row"><button id="undo">Desfazer</button><button id="reset">Restaurar tudo</button></div>
+<button id="save">Salvar posições</button>
+<div id="status" role="status"></div>
+<p>Após salvar, recarregue o replay para ver as novas posições. Restaurar tudo volta às posições da abertura do editor.</p>
+</aside></main>
+<script src="imagens.js"></script>
+<script src="navegacao.js"></script>
+<script>
+const el=id=>document.getElementById(id)
+const view=el('view'), map=el('map'), choice=el('choice')
+map.style.backgroundImage='url(original-hd.svg)'
+const mapWidth=nav.width*nav.size, mapHeight=nav.height*nav.size
+const fixed=markers.filter(m=>m.start===0)
+fixed.push(markers.find(m=>m.icon.startsWith('dragon_')),markers.find(m=>m.icon==='baron'))
+const original=fixed.map(m=>[m.x,m.y])
+let points=original.slice(), saved=original.slice()
+const historyStack=[]
+let selected=-1, zoom=1, size=0, left=0, topY=0, drag=null, saving=false
+const names={tower:'Torre',inhibitor:'Inibidor',nexus:'Nexus',red:'Buff vermelho',blue:'Buff azul'}
+const camps=['Gromp','Lobos','Acuâminas','Krugues']
+const lanes=['Topo','Meio','Inferior']
+const icons=fixed.map((m,i)=>{
+  const side=m.team===100?'azul':'vermelho'
+  let name=names[m.icon]
+  if(m.icon==='tower'){
+    const n=i%11
+    name+=' '+side+' · '+(n<9?lanes[Math.floor(n/3)]+' '+(n%3+1):'Nexus '+(n-8))
+  }else if(m.team)name+=' '+side+(m.icon==='inhibitor'?' · '+lanes[(i-22)%3]:'')
+  else if(m.start)name=m.icon==='baron'?'Barão / Arauto / Vastilarvas':'Dragão'
+  else if(i>=42)name='Aronguejo · '+(i===42?'Superior':'Inferior')
+  else{
+    if(i>=34)name=camps[(i-34)%4]
+    name+=' · Lado '+([30,32,34,35,36,37].includes(i)?'azul':'vermelho')
+  }
+  choice.add(new Option(name,i))
+  const icon=document.createElement('canvas')
+  icon.width=icon.height=64
+  icon.dataset.index=i
+  icon.title=name
+  const image=new Image()
+  image.onload=()=>{
+    const ctx=icon.getContext('2d')
+    ctx.clearRect(0,0,64,64)
+    if(m.team){
+      ctx.fillStyle=m.team===100?'#44baff':'#ff5858'
+      ctx.fillRect(0,0,64,64)
+      ctx.globalCompositeOperation='multiply'
+      ctx.drawImage(image,0,0,64,64)
+      ctx.globalCompositeOperation='destination-in'
+    }
+    ctx.drawImage(image,0,0,64,64)
+  }
+  image.src=artwork[m.icon]
+  if(m.icon==='baron')el('pit').onchange=()=>{image.src=artwork[el('pit').value]}
+  map.append(icon)
+  return icon
+})
+function changed(){
+  return points.filter(([x,y],i)=>x!==saved[i][0] || y!==saved[i][1]).length
+}
+function render(){
+  size=Math.min(view.clientWidth,view.clientHeight)*zoom
+  left=Math.min(view.clientWidth-size/4,Math.max(-size*.75,left))
+  topY=Math.min(view.clientHeight-size/4,Math.max(-size*.75,topY))
+  Object.assign(map.style,{width:size+'px',height:size+'px',left:left+'px',top:topY+'px'})
+  icons.forEach((icon,i)=>{
+    const [x,y]=points[i]
+    const width=fixed[i].start?36:({nexus:35,inhibitor:23,tower:27,smallcamp:20,blue:26,red:26})[fixed[i].icon]
+    icon.style.width=width*Math.min(1.65,Math.max(.76,size/780))+'px'
+    icon.style.left=(x-nav.x)/mapWidth*100+'%'
+    icon.style.top=(1-(y-nav.y)/mapHeight)*100+'%'
+    icon.classList.toggle('selected',i===selected)
+  })
+  choice.value=selected<0?'':String(selected)
+  el('coords').textContent=selected<0?fixed.length+' marcadores':'X '+points[selected][0]+'   Y '+points[selected][1]
+  el('zoom').textContent=Math.round(zoom*100)+'%'
+  el('undo').disabled=!historyStack.length || saving
+  el('reset').disabled=saving
+  el('save').disabled=!changed() || saving
+}
+function frame(){
+  zoom=1
+  size=Math.min(view.clientWidth,view.clientHeight)
+  left=(view.clientWidth-size)/2
+  topY=(view.clientHeight-size)/2
+  render()
+}
+function scale(factor,x=view.clientWidth/2,y=view.clientHeight/2){
+  const next=Math.max(1,Math.min(8,zoom*factor))
+  left=x-(x-left)*next/zoom
+  topY=y-(y-topY)*next/zoom
+  zoom=next
+  render()
+}
+function update(){
+  const count=changed()
+  el('status').textContent=count?count+' de '+fixed.length+' posições alteradas':'Todas as posições estão salvas.'
+  render()
+}
+function move(x,y){
+  points[selected]=[Math.max(-120,Math.min(14870,Math.round(x))),Math.max(-120,Math.min(14980,Math.round(y)))]
+  update()
+}
+choice.onchange=()=>{
+  selected=choice.value===''?-1:Number(choice.value)
+  if(selected>=0){
+    left=view.clientWidth/2-(points[selected][0]-nav.x)/mapWidth*size
+    topY=view.clientHeight/2-(1-(points[selected][1]-nav.y)/mapHeight)*size
+  }
+  choice.blur()
+  render()
+}
+view.onwheel=e=>{
+  e.preventDefault()
+  if(!drag)scale(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)
+}
+el('fit').onclick=frame
+el('plus').onclick=()=>scale(1.35)
+el('minus').onclick=()=>scale(1/1.35)
+view.onpointerdown=e=>{
+  if(saving || drag || e.button!==0)return
+  document.activeElement.blur()
+  const index=e.target.dataset.index
+  if(index!==undefined)selected=Number(index)
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left,topY,prior:index===undefined?null:points.slice()}
+  view.setPointerCapture(e.pointerId)
+  render()
+}
+view.onpointermove=e=>{
+  if(!drag || e.pointerId!==drag.id)return
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+  if(drag.prior){
+    const [x,y]=drag.prior[selected]
+    move(x+dx*mapWidth/size,y-dy*mapHeight/size)
+  }else{
+    left=drag.left+dx
+    topY=drag.topY+dy
+    render()
+  }
+}
+view.onlostpointercapture=e=>{
+  if(!drag || e.pointerId!==drag.id)return
+  if(drag.prior && String(drag.prior[selected])!==String(points[selected]))historyStack.push(drag.prior)
+  drag=null
+  render()
+}
+el('undo').onclick=()=>{
+  points=historyStack.pop()
+  update()
+}
+el('reset').onclick=()=>{
+  historyStack.push(points.slice())
+  points=original.slice()
+  update()
+}
+document.onkeydown=e=>{
+  if(saving || drag || e.target===choice)return
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='z'){
+    e.preventDefault()
+    el('undo').click()
+    return
+  }
+  const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key]
+  if(!delta || selected<0)return
+  e.preventDefault()
+  historyStack.push(points.slice())
+  const [x,y]=points[selected],step=e.shiftKey?10:1
+  move(x+delta[0]*step,y+delta[1]*step)
+}
+if(location.protocol==='file:'){
+  el('save').textContent='Exportar posições'
+  document.querySelector('aside p:last-child').textContent='Modo offline. Exporte o arquivo e avise quando terminar para aplicar as posições ao replay.'
+}
+el('save').onclick=async()=>{
+  if(location.protocol==='file:'){
+    const link=document.createElement('a')
+    link.href='data:application/json,'+encodeURIComponent(JSON.stringify({before:original,after:points}))
+    link.download='posicoes-replay.json'
+    link.click()
+    el('status').textContent='Confira se posicoes-replay.json foi salvo em Downloads.'
+    return
+  }
+  saving=true
+  render()
+  try{
+    const response=await fetch('/salvar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({before:saved,after:points})})
+    if(response.status===409){
+      el('status').textContent='Outra aba salvou alterações. Recarregue antes de editar novamente.'
+      return
+    }
+    if(!response.ok)throw Error()
+    saved=points.slice()
+    el('status').textContent='Posições salvas. Recarregue o replay.'
+  }catch{
+    el('status').textContent='Falha ao salvar. Mantenha a aba aberta e tente novamente.'
+  }finally{
+    saving=false
+    render()
+  }
+}
+window.onbeforeunload=e=>{
+  if(changed()){e.preventDefault();e.returnValue=true}
+}
+window.onresize=frame
+frame()
+update()
+</script>
+</html>

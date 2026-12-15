@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entre filas · Três ideias para iPhone</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eceeea;color:#16201f;font:15px/1.45 system-ui,sans-serif}
+main{max-width:1260px;margin:auto;padding:36px 24px}
+header,.row,nav,.status{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{margin-bottom:24px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,4vw,50px);letter-spacing:-.06em;line-height:1.2}
+small,.label{font-size:11px;letter-spacing:.11em;font-weight:750;text-transform:uppercase}
+nav{background:#dfe3dd;border-radius:30px;padding:4px;gap:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+nav button{padding:9px 15px;border-radius:24px;font-size:13px;font-weight:600}
+nav button[aria-pressed=true]{background:#16201f;color:white}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+article{min-width:0}
+h2{font-size:21px;letter-spacing:-.04em}
+article>p{margin:3px 0 15px;color:#4a5552;font-size:14px}
+.phone{background:#10171e;color:#f4f8fb;border:6px solid #232b30;border-radius:42px;padding:12px 18px 20px;position:relative;box-shadow:0 12px 24px #132d341a;--accent:#65e5c2;--card:#1b2630;--muted:#aab8c5;font-size:14px}
+.status{padding:0 7px 19px;font-size:12px;font-weight:700}
+.status:before{content:"";position:absolute;width:88px;height:23px;background:#050708;border-radius:18px;left:50%;transform:translateX(-50%)}
+.phone:after{content:"";display:block;width:105px;height:4px;border-radius:4px;background:currentColor;margin:22px auto -10px;opacity:.5}
+.phone h3{font-size:26px;letter-spacing:-.05em;margin:3px 0 16px}
+.label{color:var(--accent)}
+.muted{color:var(--muted);font-size:12px}
+.card{background:var(--card);padding:15px;border-radius:20px;margin:12px 0}
+.big{font-size:34px;letter-spacing:-.055em;font-weight:750;line-height:1.25}
+.win{color:#65e5c2}.loss{color:#ff9098}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:13px;background:var(--card);margin-bottom:14px}
+.tabs button{flex:1;padding:7px 0;font-size:13px;border-radius:10px;font-weight:650}
+.tabs button[aria-pressed=true]{background:var(--accent);color:#111c20}
+.line{width:100%;text-align:left;padding:10px 0;border-bottom:1px solid #8996a32e}
+.line[aria-pressed=true]{color:var(--accent)}
+.avatar{display:grid;place-items:center;flex:none;width:39px;height:39px;border-radius:13px;background:#384855;color:white;overflow:hidden;position:relative;font-weight:700}
+.avatar img{position:absolute;width:110%}
+.grow{flex:1}
+.stats{display:flex;justify-content:space-between;margin-top:14px;gap:4px}
+.stats b{display:block;font-size:18px;letter-spacing:-.04em}
+.ring{border-radius:50%;width:78px;height:78px;display:grid;place-items:center;background:conic-gradient(#65e5c2 60%,#ff9098 0)}
+.ring b{background:var(--card);border-radius:50%;width:64px;line-height:64px;text-align:center;font-size:19px}
+#pool{background:#faf8f1;color:#242336;--accent:#6442bc;--card:#ede9f6;--muted:#655f72}
+#pool .tabs button[aria-pressed=true]{color:white}
+.bar{height:7px;border-radius:6px;background:#e0dce9;margin:7px 0;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:var(--accent)}
+#lane{background:#191714;--card:#2b2722;--accent:#ffca78;--muted:#c6beb2}
+.plot{display:flex;align-items:center;height:126px;gap:4px;background:linear-gradient(transparent 49.5%,#90877b 50%,transparent 50.5%)}
+.plot i{flex:1;background:var(--accent);border-radius:3px;position:relative}
+.plot i.neg{background:#e98177}
+.plot i:last-child{outline:1px solid white;outline-offset:2px}
+.note{font-size:13px;margin-top:13px;line-height:1.55}
+details{margin:20px 5px;font-size:14px}
+summary{cursor:pointer;font-weight:700}
+details p{margin-top:10px}
+footer{border-top:1px solid #cbd2cc;padding-top:15px;font-size:13px;color:#48554f}
+a{color:inherit}
+.grid.single{display:block;max-width:390px;margin:auto}
+[hidden]{display:none}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(auto-fit,minmax(305px,1fr))}article{max-width:400px;margin:auto;width:100%;align-self:start}}
+@media(max-width:560px){main{padding:20px 12px}.grid{display:block}article{margin-bottom:30px}nav{width:100%}nav button{padding:9px 10px}.phone{padding-inline:15px}}
+</style>
+<main>
+<header><div><small>LoL · iPhone · Dados simulados</small><h1>Entre filas</h1></div>
+<nav aria-label="Ver protótipo"></nav></header>
+<div class="grid">
+<article>
+<h2>A &nbsp; Meu dia</h2><p>Como foi a sessão de hoje?</p>
+<section class="phone" id="day"></section>
+<details open><summary>Como obter os dados</summary>
+<p><b>Match-V5 · 6 chamadas</b> para 5 jogos de hoje. Uma lista por data e fila, mais um detalhe por partida. O Worker já extrai os indicadores desta tela. Para o dia inteiro, buscar desde a meia-noite de São Paulo e paginar se preciso.</p>
+<p>Somar apenas o tempo em jogo. Remakes ficam fora do placar. Toque numa partida para trocar o resumo.</p></details>
+</article>
+<article>
+<h2>B &nbsp; Meu repertório</h2><p>Com quem estou jogando melhor?</p>
+<section class="phone" id="pool"></section>
+<details open><summary>Como obter os dados</summary>
+<p><b>Match-V5 · 41 chamadas</b> para 40 partidas da Solo/Duo. Agrupar por campeão e calcular as médias no backend. A tela mostra só os três mais jogados. Toque em um campeão para ver a amostra.</p>
+<p>Os pontos de maestria vêm de uma consulta adicional ao Champion-Mastery-V4. São acumulados e independem do recorte das partidas. Amostras pequenas oscilam bastante.</p></details>
+</article>
+<article>
+<h2>C &nbsp; Duelo de rota</h2><p>Em que minuto a vantagem mudou?</p>
+<section class="phone" id="lane"></section>
+<details open><summary>Como obter os dados</summary>
+<p><b>Match-V5 · 1 chamada extra</b> para buscar a timeline de uma partida já conhecida. Cruzar os participantes da mesma posição em times opostos e subtrair ouro total e tropas a cada minuto.</p>
+<p>Usar só partidas concluídas com posição e timeline disponíveis. A diferença inclui ouro obtido fora da rota. Os eventos ajudam a rever o lance, sem determinar a causa da diferença.</p></details>
+</article>
+</div>
+<footer>Estimativas para uma conta já identificada, com uma página de IDs e sem partidas reaproveitadas. A primeira busca por Riot ID acrescenta uma consulta Account-V1. Estes protótipos usam exemplos independentes. Só os retratos vêm do Data Dragon por internet.
+<p><a href="https://developer.riotgames.com/apis">APIs da Riot</a> · <a href="https://developer.riotgames.com/docs/portal">Limites</a> · <a href="https://developer.riotgames.com/docs/lol">Políticas e Data Dragon</a></p>
+<p>Entre filas is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p></footer>
+</main>
+<script>
+const grid = document.querySelector('.grid')
+function selectView(index) {
+  document.querySelectorAll('article').forEach((article,i) => article.hidden = index !== 0 && i+1 !== index)
+  grid.classList.toggle('single',index !== 0)
+  document.querySelector('nav').innerHTML = ['Comparar','A · Dia','B · Pool','C · Rota'].map((title,i) =>
+    `<button aria-pressed="${i===index}" onclick="selectView(${i})">${title}</button>`).join('')
+}
+function topBar(label,title) {
+  return `<div class="status"><span>9:41</span><span>5G ▰</span></div><div class="label">${label}</div><h3>${title}</h3>`
+}
+function portrait(name) {
+  return `<span class="avatar">${name.slice(0,2)}<img alt="" src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/${name}.png" onerror="this.remove()"></span>`
+}
+function stats(values) {
+  return '<div class="stats">'+values.map(([value,title])=>`<div><b>${value}</b><span class="muted">${title}</span></div>`).join('')+'</div>'
+}
+const games = [
+  ['Ahri','21:04','8 / 2 / 11',32,true,'7,8','73%','28%'],
+  ['Syndra','20:29','3 / 6 / 5',28,false,'7,1','50%','22%'],
+  ['Ahri','19:46','6 / 1 / 9',35,true,'8,2','60%','25%'],
+  ['Orianna','19:10','2 / 5 / 8',29,false,'6,9','56%','19%'],
+  ['Ahri','18:37','9 / 3 / 7',26,true,'7,6','64%','30%']
+]
+function showDay(index) {
+  const game = games[index]
+  document.querySelector('#day').innerHTML = topBar('Hoje · Solo/Duo','Minha sessão')+
+    `<div class="card row"><div><div class="big"><span class="win">3V</span> · <span class="loss">2D</span></div><span class="muted">5 partidas · 2h30 em jogo</span></div><div class="ring"><b>60%</b></div></div>
+    <div class="row"><b>Partidas</b><span class="muted">Mais recentes</span></div>`+
+    games.map(([name,time,kda,minutes,win],i)=>`<button class="row line" aria-pressed="${index===i}" onclick="showDay(${i})">
+    ${portrait(name)}<span class="grow"><b>${name}</b><br><span class="muted">${time} · ${minutes} min</span></span><b>${kda}</b>
+    <b class="${win?'win':'loss'}">${win?'V':'D'}</b></button>`).join('')+
+    `<div class="card"><b>${game[0]} · ${game[1]}</b>${stats([[game[5],'CS/min'],[game[6],'Part. abates'],[game[7],'Dano do time']])}</div>`
+}
+const champions = [
+  ['Ahri',16,10,7.6,68,'142 mil'],
+  ['Orianna',12,6,8.1,62,'89 mil'],
+  ['Syndra',8,3,7.4,59,'56 mil']
+]
+function showPool(metric,index) {
+  const [name,count,wins,cs,kp,points] = champions[index]
+  const units = ['Vitórias','CS/min','Part. abates']
+  document.querySelector('#pool').innerHTML = topBar('Solo/Duo · Últimas 40','Meus campeões')+
+    '<div class="tabs">'+units.map((unit,i)=>`<button aria-pressed="${metric===i}" onclick="showPool(${i},${index})">${unit}</button>`).join('')+'</div>'+
+    champions.map(([champ,total,victories,farm,participation],i)=>{
+      const value = [victories/total*100,farm,participation][metric]
+      return `<button class="line row" aria-pressed="${index===i}" onclick="showPool(${metric},${i})">${portrait(champ)}
+      <span class="grow"><span class="row"><b>${champ}</b><b>${value.toLocaleString('pt-BR')}${metric===1?'':'%'}</b></span>
+      <span class="bar" style="display:block"><i style="width:${metric===1?value*10:value}%"></i></span><span class="muted">${total} partidas</span></span></button>`
+    }).join('')+
+    `<div class="card"><div class="label">${name} · ${count} partidas</div><div class="big">${wins}V · ${count-wins}D</div>
+    ${stats([[cs.toLocaleString('pt-BR'),'CS/min'],[kp+'%','Part. abates'],[points,'Pts. maestria']])}</div>
+    <p class="note">Você jogou 36 das últimas 40 com esses três campeões. Ahri teve a maior taxa de vitória e Orianna liderou em farm.</p>`
+}
+const gold = [0,0,30,-50,-80,-160,-210,-240,110,180,320,230,350,410,290,520]
+const snapshots = {5:[1430,1590,31,35],10:[3640,3320,79,71],15:[5710,5190,121,108]}
+function showLane(minute) {
+  const [mine,theirs,cs,enemyCS] = snapshots[minute]
+  const difference = gold[minute]
+  document.querySelector('#lane').innerHTML = topBar('Pós-jogo · Meio','Ahri × Viktor')+
+    '<div class="tabs">'+[5,10,15].map(m=>`<button aria-pressed="${minute===m}" onclick="showLane(${m})">${m} min</button>`).join('')+'</div>'+
+    `<div class="card"><div class="muted">Diferença de ouro aos ${minute} min</div><div class="big" style="color:var(--accent)">${difference>0?'+':''}${difference}</div>
+    <div class="plot">${gold.slice(0,minute+1).map((v,i)=>`<i title="${i} min · ${v} ouro" class="${v<0?'neg':''}" style="height:${Math.abs(v)/10}px;top:${-v/20}px"></i>`).join('')}</div>
+    <div class="row muted"><span>0 min</span><span>Acima de zero · vantagem</span><span>${minute} min</span></div></div>
+    <div class="row muted"><span class="grow">Campeão</span><span>Ouro &nbsp; &nbsp; &nbsp; &nbsp; CS</span></div>
+    ${[['Ahri',mine,cs],['Viktor',theirs,enemyCS]].map(([name,total,farm])=>`<div class="row line">${portrait(name)}<b class="grow">${name}</b><b>${total.toLocaleString('pt-BR')}</b><b style="width:40px;text-align:right">${farm}</b></div>`).join('')}
+    <div class="card"><div class="label">Para rever</div><p class="note">${minute===5?'04:12 · Viktor abateu Ahri. Aos 5 minutos, você estava 4 tropas atrás.':'07:36 · Ahri abateu Viktor. Entre os minutos 7 e 8, a diferença passou de −240 para +110 de ouro.'}</p></div>`
+}
+selectView(0)
+showDay(0)
+showPool(0,0)
+showLane(15)
+</script>
+</html>

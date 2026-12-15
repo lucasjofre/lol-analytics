@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entre filas • Laboratório pós-jogo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e9e8e3;color:#222626;font:14px/1.45 system-ui,sans-serif}
+main{max-width:1780px;margin:auto;padding:32px}
+header,.row,nav,.status{display:flex;justify-content:space-between;align-items:center;gap:8px}
+header{flex-wrap:wrap;margin-bottom:28px}
+h1,h2,h3,p{margin:0}
+h1{font-size:42px;line-height:1.2;letter-spacing:-2px}
+small,.tag{font-size:10px;letter-spacing:1.3px;font-weight:750;text-transform:uppercase}
+button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:0}
+nav{background:#dbdad4;border-radius:25px;padding:4px;flex-wrap:wrap;gap:2px}
+nav button{padding:8px 14px;font-weight:650;font-size:13px;border-radius:24px}
+nav button[aria-pressed=true]{background:#1b2526;color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(292px,1fr));gap:22px;align-items:start}
+article{width:100%;max-width:375px;margin:auto;align-self:start;margin-top:0}
+h2{font-size:18px;letter-spacing:-.5px;margin:0 0 12px 4px}
+.phone{background:#10171d;color:#f4f6f8;border:5px solid #283036;border-radius:38px;padding:12px 15px 18px;font-size:13px;position:relative;box-shadow:0 10px 17px #19272e22;min-height:596px;display:flex;flex-direction:column;--panel:#1c262e;--dim:#abb9c3}
+.status{padding:0 6px 22px;font-size:11px;font-weight:750}
+.status:after{content:'';position:absolute;width:82px;height:22px;background:#050708;border-radius:15px;left:50%;transform:translateX(-50%)}
+.phone:after{content:'';width:92px;height:4px;border-radius:8px;background:currentColor;margin:16px auto -8px;opacity:.6}
+.tag,strong{color:var(--accent)}
+h3{font-size:24px;letter-spacing:-1px;margin:2px 0 12px}
+.tabs{display:flex;gap:3px;background:var(--panel);border-radius:12px;padding:4px;margin-bottom:12px}
+.tabs button{flex:1;font-size:12px;padding:7px 0;font-weight:700;border-radius:9px}
+.tabs button[aria-pressed=true]{background:var(--accent);color:#10171d}
+.card{background:var(--panel);border-radius:17px;padding:14px;margin-bottom:10px}
+.big{font-size:32px;line-height:1.35;font-weight:740;letter-spacing:-1.4px}
+.dim{font-size:12px;color:var(--dim)}
+.line{padding:10px 0;border-bottom:1px solid #8996a32e}
+.note{margin-top:auto;padding:12px 0 4px;font-size:13px}
+.track{height:8px;border-radius:6px;background:#fff2;margin:6px 0 12px;position:relative}
+.track i{display:block;background:var(--accent);height:100%;border-radius:6px}
+.track em{position:absolute;height:16px;top:-4px;border-left:2px solid white}
+canvas{width:100%;display:block;border-radius:14px}
+details{margin:18px 5px;font-size:13px}
+summary{cursor:pointer;font-weight:700}
+details p{margin-top:8px}
+footer{border-top:1px solid #c9cac3;margin-top:18px;padding:16px 0;color:#4a504d;font-size:13px}
+a{color:inherit}
+.event{display:grid;grid-template-columns:45px 1fr;gap:10px;padding:9px 0}
+.event b{border-left:2px solid var(--accent);padding-left:10px;font-weight:550}
+.cells{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:14px 0 8px}
+.cells i{height:20px;border-radius:4px;background:var(--accent)}
+.cells i.off{background:#ffffff21}
+@media(max-width:650px){main{padding:20px 12px}nav button{padding:7px 9px}header{margin-bottom:20px}.grid{display:block}article{margin-bottom:30px}}
+</style>
+<main>
+<header><div><small>League of Legends &nbsp; / &nbsp; Dados simulados</small><h1>Entre filas</h1></div><nav aria-label="Escolher tela"></nav></header>
+<div class="grid"></div>
+<footer>Exemplos independentes de Solo/Duo, sem conexão com sua conta. Toque nos filtros para explorar cada análise. Os cálculos propostos usam partidas encerradas.
+<a href="https://developer.riotgames.com/apis">APIs da Riot</a> · <a href="https://developer.riotgames.com/docs/portal">Limites de uso</a>
+<p>Entre filas is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p></footer>
+</main>
+<script>
+const screens = [
+  ['D','Mapa','Risco por região','Onde você morreu?','20 partidas · Meio','#ffab8a',['0–10 min','10–20 min','20+ min'],
+  'Alta · Match-V5 + timeline','Filtrar suas mortes por minuto e projetar as coordenadas dos eventos no mapa. Marcar cada lado do rio com áreas definidas no app. O desenho é esquemático. Contagem de mortes por região depende também do tempo passado ali.'],
+  ['E','Lutas','Depois da luta','O que virou objetivo?','30 partidas · Equipe','#64e1c1',['60 s','90 s','120 s'],
+  'Muito alta · Timeline','Agrupar abates próximos no espaço e no tempo. Considerar ganha uma luta com pelo menos três mortes e saldo positivo para seu time. Contar lutas seguidas por torre, dragão ou Barão do time. Atribuir cada objetivo à última luta elegível. A janela indica sequência temporal.'],
+  ['F','Itens','Ritmo de compra','Primeiro item','Ahri · Meio · Mesmo patch','#cfb1ff',['Até 10 min','10–12 min','Após 12'],
+  'Muito alta · Timeline + Data Dragon','Reconstruir compras, vendas e compras desfeitas. Identificar o primeiro item lendário completo, excluindo botas, por uma lista do patch. Comparar grupos por tempo de compra. O ouro prévio ajuda a interpretar a taxa de vitória.'],
+  ['G','Viradas','Ponto de virada','Onde o jogo virou?','Última partida · 32 min','#ffcf74',['2 min','3 min','5 min'],
+  'Alta · Timeline','Somar o ouro total dos cinco jogadores por time em cada frame. Localizar a janela com a maior queda na diferença de ouro e listar eventos no intervalo. A resolução depende dos frames disponíveis.'],
+  ['H','Elo','Referência por elo','Você e seu elo','Ahri · Meio · Esmeralda','#94caff',['Farm','Ouro','Visão'],
+  'Muito alta · Databricks','Comparar suas medianas com as de outros jogadores da mesma fila, rota, campeão, patch e elo. Usar o último snapshot anterior à partida e excluir você da referência. Exigir identidade consistente entre as tabelas. A amostra da coleta pode ter viés e o elo semanal é aproximado.']
+]
+const grid = document.querySelector('.grid')
+grid.innerHTML = screens.map(([id,name,title,heading,context,color,options,level,description]) =>
+  `<article><h2>${id} &nbsp; ${title}</h2><section class="phone" style="--accent:${color}">
+  <div class="status"><span>9:41</span><span>5G ▰</span></div>
+  <div class="tag">${context}</div><h3>${heading}</h3>
+  <div class="tabs">${options.map((label,i)=>`<button onclick="render('${id}',${i})">${label}</button>`).join('')}</div>
+  <div id="${id}" style="display:contents"></div></section>
+  <details open><summary>${level}</summary><p>${description}</p></details></article>`).join('')
+function select(index) {
+  document.querySelectorAll('article').forEach((article,i)=>article.hidden=index!==0 && i+1!==index)
+  document.querySelector('nav').innerHTML=['Comparar',...screens.map(s=>s[1])].map((label,i)=>
+    `<button aria-pressed="${i===index}" onclick="select(${i})">${label}</button>`).join('')
+}
+function line(label,value) {
+  return `<div class="row line"><span>${label}</span><b>${value}</b></div>`
+}
+function eventRow([time,label]) {
+  return `<div class="event"><strong>${time}</strong><b>${label}</b></div>`
+}
+function bar(label,value,width,mark) {
+  return `<div class="row"><span>${label}</span><b>${value}</b></div><div class="track"><i style="width:${width}%"></i>${mark===undefined?'':`<em style="left:${mark}%"></em>`}</div>`
+}
+function note(text) {
+  return `<p class="note">${text}</p>`
+}
+function render(id,index) {
+  const panel = document.getElementById(id)
+  panel.previousElementSibling.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
+  if(id==='D') {
+    const [upper,lower,other] = [[2,1,5],[4,9,6],[5,3,10]][index]
+    panel.innerHTML = `<canvas width="520" height="380" aria-label="Mapa esquemático das mortes"></canvas>
+      <div class="row line"><b>${upper+lower+other} mortes</b><span class="dim">1 ponto por morte</span></div>`+
+      line('Rio superior',upper)+line('Rio inferior',lower)+line('Outras áreas',other)+
+      note(['Cinco mortes ocorreram fora do rio nos primeiros 10 minutos.','Quase metade das mortes nesse período ocorreu no rio inferior.','Depois dos 20 min, o rio superior concentrou 5 das 8 mortes no rio.'][index])
+    const c = panel.querySelector('canvas').getContext('2d')
+    c.scale(2,2)
+    c.fillStyle='#193734'
+    c.fillRect(0,0,260,190)
+    c.lineJoin=c.lineCap='round'
+    function path(points,color,width) {
+      c.strokeStyle=color
+      c.lineWidth=width
+      c.beginPath()
+      points.forEach(([x,y])=>c.lineTo(x,y))
+      c.stroke()
+    }
+    path([[18,12],[80,65],[129,95],[178,124],[244,178]],'#286077',25)
+    path([[24,166],[24,24],[236,24],[236,166],[24,166],[236,24]],'#82765c',10)
+    for(const [x,y] of [[53,102],[112,46],[148,145],[195,83]]) {
+      path([[x-12,y+8],[x,y-7],[x+12,y-5]],'#39544b',12)
+    }
+    const positions=[[64,50],[80,63],[92,76],[89,58],[55,44],[178,122],[190,132],[162,113],[208,143],[177,136],[204,129],[192,146],[168,126],[192,119],[115,106],[139,89],[153,79],[119,96],[129,83],[231,103],[99,163],[39,115],[171,28],[95,126]]
+    const dots=[...positions.slice(0,upper),...positions.slice(5,5+lower),...positions.slice(14,14+other)]
+    for(const [x,y] of dots) {
+      c.beginPath()
+      c.arc(x,y,4.5,0,Math.PI*2)
+      c.fillStyle='#ff926e'
+      c.fill()
+      c.strokeStyle='#ffe4cf'
+      c.lineWidth=1
+      c.stroke()
+    }
+  }
+  if(id==='E') {
+    const [total,towers,dragons,barons] = [[8,5,2,1],[12,7,4,1],[15,8,5,2]][index]
+    panel.innerHTML = `<div class="card"><span class="dim">Lutas ganhas com objetivo em seguida</span>
+      <div class="big">${Math.round(total/18*100)}% <span class="dim">${total} de 18</span></div>
+      <div class="cells">${Array.from({length:18},(_,i)=>`<i class="${i<total?'':'off'}"></i>`).join('')}</div>
+      <span class="dim">Cada bloco representa uma luta ganha</span></div>
+      <b>Primeiro objetivo conquistado</b>`+
+      line('Torre',towers)+line('Dragão',dragons)+line('Barão',barons)+
+      note(`<strong>${18-total} lutas sem objetivo</strong> nos ${[60,90,120][index]} segundos seguintes. Ampliar a janela inclui objetivos mais distantes da luta.`)
+  }
+  if(id==='F') {
+    const [time,count,wins,gold,description]=[
+      ['09:38',6,5,'+620','Você já tinha vantagem de ouro aos 8 minutos.'],
+      ['11:06',14,8,'+140','Este foi o intervalo de compra mais frequente.'],
+      ['13:24',10,3,'−390','Você já estava atrás em ouro antes da compra.']
+    ][index]
+    panel.innerHTML=`<div class="card"><span class="dim">Tempo mediano de compra</span><div class="big">${time}</div>
+      <strong>${wins}V · ${count-wins}D</strong> em ${count} jogos</div>
+      <b>Vitórias por intervalo</b><div style="margin-top:10px">`+
+      bar('Até 10 min','5 / 6',83.33)+bar('Mais de 10 até 12','8 / 14',57.14)+bar('Após 12 min','3 / 10',30)+
+      '</div>'+line('Δ ouro aos 8 min¹',gold)+'<div class="dim">¹ Mediana contra a rota adversária</div>'+
+      note(description+' O horário da compra também reflete como a partida começou.')
+  }
+  if(id==='G') {
+    const gold=[0,0,100,200,100,300,500,800,600,800,950,1050,1350,1200,1650,1800,2100,2500,2200,700,-700,-1000,-1300,-1100,-900,-1100,-1450,-2000,-2700,-2500,-3200,-3900,-4800]
+    const span=[2,3,5][index]
+    let start=0
+    for(let i=1;i+span<gold.length;i++) {
+      if(gold[i+span]-gold[i]<gold[start+span]-gold[start]) start=i
+    }
+    const end=start+span
+    const events=[['17:48','Seu suporte foi abatido'],['18:36','Dois aliados abatidos'],['19:12','Torre do meio perdida'],['19:46','Dragão inimigo'],['20:38','Seu caçador foi abatido'],['21:33','Torre inferior perdida']]
+    panel.innerHTML=`<div class="card"><span class="dim">Maior queda · ${start} a ${end} min</span>
+      <div class="big">${(gold[end]-gold[start]).toLocaleString('pt-BR')} <span class="dim">ouro</span></div>
+      <canvas width="460" height="186" aria-label="Diferença de ouro entre os times"></canvas>
+      <div class="row dim"><span>0 min</span><span>Saldo da equipe</span><span>32 min</span></div></div>
+      <b>Eventos no intervalo</b>`+
+      events.filter(([time])=>parseInt(time)>=start && parseInt(time)<end).map(eventRow).join('')+
+      note(`Seu time passou de +${gold[start].toLocaleString('pt-BR')} para ${gold[end].toLocaleString('pt-BR')} de ouro em relação ao adversário.`)
+    const c=panel.querySelector('canvas').getContext('2d')
+    c.fillStyle='#ffcf7433'
+    c.fillRect(start*14,0,span*14,186)
+    c.fillStyle='#ffffff66'
+    c.fillRect(0,65,460,2)
+    c.strokeStyle='#ffcf74'
+    c.lineWidth=4
+    gold.forEach((v,i)=>c.lineTo(i*14,65-v*.022))
+    c.stroke()
+  }
+  if(id==='H') {
+    const [metric,personal,reference,scale,unit,summary]=[
+      ['CS aos 10 min',81,73,100,'tropas','Você ficou 8 tropas acima da mediana da amostra.'],
+      ['Ouro aos 15 min',5280,5490,7000,'ouro','Mesmo com farm maior aos 10 min, sua mediana de ouro ficou 210 abaixo da referência aos 15.'],
+      ['Visão por minuto',0.86,1.02,1.5,'pontos/min','A diferença foi de 0,16 ponto de visão por minuto.']
+    ][index]
+    panel.innerHTML=`<div class="card"><span class="dim">${metric} · Mediana</span><div class="big">${personal.toLocaleString('pt-BR')} <span class="dim">${unit}</span></div>
+      <div style="margin-top:14px">${bar('Você',personal.toLocaleString('pt-BR'),100*personal/scale)}
+      ${bar('Mesmo elo',reference.toLocaleString('pt-BR'),100*reference/scale)}</div></div>
+      <b>Quem entra na comparação</b>`+
+      line('Suas partidas','18')+line('Outros jogadores','124')+line('Partidas de referência','682')+
+      note(summary+' Cada jogador tem o mesmo peso na referência.')
+  }
+}
+select(0)
+screens.forEach(([id])=>render(id,1))
+</script>
+</html>
