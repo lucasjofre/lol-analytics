@@ -4,6 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Entre filas • Replay de Elise</title>
 <style>
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+}
 *{box-sizing:border-box}
 :root{color-scheme:dark;--blue:#55e4ee;--red:#ff827d;--gold:#ffd38a;--muted:#a1b2bb;--edge:#28373f}
 body{margin:0;color:#eff6f6;background:radial-gradient(ellipse at top left,#132932,#0a1016 65%);font:14px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
@@ -20,7 +23,7 @@ button,select{font:inherit;color:inherit;background:#1d2b34;border:1px solid tra
 button:hover,select:hover{border-color:#7a939e}
 button[aria-pressed=true]{background:#fff0ce10;border-color:#e5b976;color:var(--gold)}
 .layout{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}
-section,aside{min-width:0;border:1px solid var(--edge);background:#101a22;border-radius:20px;overflow:hidden}
+section,aside{min-width:0;border:1px solid var(--edge);background:#101a22;border-radius:3px;overflow:hidden}
 .stage{position:relative;overflow:hidden;background:#07151a}
 canvas{display:block;width:100%}
 #map{height:clamp(420px,56vh,650px)}
@@ -34,9 +37,14 @@ canvas{display:block;width:100%}
 .legend{padding:10px 16px;flex-wrap:wrap;font-size:12px;background:#0b141b}
 .blue{color:var(--blue)}.red{color:var(--red)}
 .controls{padding:12px 15px;flex-wrap:wrap}
-#play{background:var(--blue);color:#07151a;font-weight:750;min-width:92px}
+#restart,#prev,#next{color:var(--gold);border:1px solid #796341;background:#101a22;border-radius:2px}
+#restart:hover,#prev:hover,#next:hover{background:#24333c;border-color:var(--gold)}
+#restart svg{width:17px;height:13px}
 select{max-width:135px}
 input{width:100%;cursor:pointer;accent-color:var(--gold);margin:0}
+#seek{appearance:none;height:20px;background:linear-gradient(#967844,#967844) center/100% 2px no-repeat}
+#seek::-webkit-slider-thumb{appearance:none;width:13px;height:13px;transform:rotate(45deg);border:2px solid var(--gold);background:#112333;box-shadow:inset 0 0 0 2px #112333,inset 0 0 0 5px var(--gold)}
+#seek::-moz-range-thumb{width:9px;height:9px;transform:rotate(45deg);border:2px solid var(--gold);border-radius:0;background:#112333;box-shadow:inset 0 0 0 2px #112333,inset 0 0 0 5px var(--gold)}
 aside{display:flex;flex-direction:column;padding:18px;gap:12px}
 #moments{display:grid;gap:6px}
 #moments button{width:100%;text-align:left;padding:9px 12px}
@@ -72,8 +80,9 @@ header{flex-wrap:wrap}
 #toast{font-size:12px}
 }
 </style>
+<link rel="stylesheet" href="hextech.css">
 <main>
-<header><div><div class="tag">Entre filas &nbsp; / &nbsp; Replay tático</div><h1>Elise <span class="dim"> · </span> Selva</h1></div>
+<header><div><a class="tag" style="text-decoration:none" href="index.html#jogo/0">‹ Entre filas &nbsp; / &nbsp; Replay tático</a><h1>Elise <span class="dim"> · </span> Selva</h1></div>
 <div style="text-align:right"><b>Escolha alternada · 42:33</b><div class="dim">BR1_3314453300 &nbsp; / &nbsp; Match-V5</div></div></header>
 <div class="layout">
 <section>
@@ -88,9 +97,13 @@ header{flex-wrap:wrap}
 <div class="legend" id="debugLegend" hidden><b id="segment"></b><span style="color:#5ae5a0">■ Livre</span><span class="red">■ Bloqueado</span><span style="color:#ffdd52">━ Rota</span><span style="color:#82baff">● Posições da Riot</span><div id="jungle" style="width:100%;line-height:1.7"></div></div>
 <div class="controls">
 <input type="range" id="seek" min="0" step=".01" aria-label="Tempo da partida">
-<button id="restart" title="Reiniciar trecho">↺</button>
+<button id="restart" title="Reiniciar trecho" aria-label="Reiniciar trecho"><svg width="12" height="9" viewBox="0 0 12 9" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.85215 2.02947V0.200195L4.64444 2.74748L7.85279 5.29477V3.46924C8.41372 3.47955 8.94744 3.70495 9.33654 4.09584C9.72563 4.48674 9.93823 5.01111 9.92757 5.55361C9.91691 6.09611 9.68385 6.61229 9.27967 6.9886C8.87549 7.36491 8.3333 7.57052 7.77237 7.56021H3.77786C3.21668 7.56021 2.67848 7.3446 2.28166 6.96082C1.88484 6.57705 1.66191 6.05653 1.66191 5.51379C1.66191 4.97104 1.88484 4.45053 2.28166 4.06675C2.67848 3.68297 3.21668 3.46737 3.77786 3.46737V2.0276C2.82185 2.0276 1.905 2.39489 1.22899 3.04868C0.552992 3.70247 0.173218 4.58919 0.173218 5.51379C0.173218 6.43838 0.552992 7.32511 1.22899 7.9789C1.905 8.63268 2.82185 8.99998 3.77786 8.99998H7.77237C8.24549 9.00508 8.71501 8.92002 9.15413 8.74963C9.59326 8.57925 9.99338 8.32688 10.3317 8.00694C10.6699 7.687 10.9397 7.30576 11.1257 6.88498C11.3116 6.46419 11.41 6.01211 11.4153 5.55454C11.4206 5.09697 11.3326 4.64288 11.1564 4.21819C10.9803 3.7935 10.7193 3.40652 10.3885 3.07936C10.0577 2.7522 9.66351 2.49126 9.22843 2.31144C8.79335 2.13162 8.32591 2.03644 7.85279 2.03133L7.85215 2.02947Z" fill="#c8aa6e"/></svg></button>
 <button id="prev" aria-label="Evento anterior">◀</button>
-<button id="play">▶ Assistir</button>
+<button id="play" class="cta"><svg aria-hidden="true" viewBox="0 0 114 30" preserveAspectRatio="none">
+  <path d="M0 15Q19 -5 47 15L41 10Q72 24 114 16Q78 29 37 10L43 15Q20 2 0 15"/>
+  <path d="M0 15Q16 8 33 22L30 16Q49 30 95 28Q50 34 26 15L29 20Q15 11 0 15"/>
+  <path d="M0 15Q26 1 58 8L52 5Q72 11 109 6Q75 14 47 5L53 8Q29 4 0 15"/>
+</svg>Assistir</button>
 <button id="next" aria-label="Próximo evento">▶</button>
 <select id="speed" aria-label="Velocidade"><option selected>Cinema</option><option>1×</option><option>2×</option><option>4×</option><option>8×</option><option>16×</option></select>
 <select id="focus" aria-label="Foco da câmera"><option value="0">Todos</option></select>
@@ -111,16 +124,33 @@ Reconstrução pós-jogo · As rotas usam a grade estática AIPath_SRX_3 com pas
 Entre filas is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</footer>
 </main>
 <script src="partida.js"></script>
-<script src="imagens.js"></script>
+<script src="imagens.js?v=3314429842"></script>
 <script src="navegacao.js"></script>
 <script src="rotas.js"></script>
-<script src="selva.js"></script>
+<script src="khazix.js"></script>
+<script>
+const kha=new URLSearchParams(location.search).get('jogo')==='3314429842'
+const playerId=kha?7:2
+if(kha) markers.splice(0,markers.length,...khazix.markers)
+</script>
+<script src="selva.js?v=3314429842"></script>
 <script>
 const byId = id => document.getElementById(id)
-const {frames,players,events} = match
+const {frames,players,events} = kha?khazix:match
+if(kha){
+  document.title='Entre filas • Replay de Kha’Zix'
+  document.querySelector('header a').href='index.html#jogo/9'
+  document.querySelector('h1').firstChild.data='Kha’Zix '
+  document.querySelector('header b').textContent='Escolha alternada · 42:43'
+  document.querySelector('header div.dim').textContent='BR1_3314429842 · Match-V5'
+  document.querySelector('.legend .blue').textContent='● Rivais'
+  document.querySelector('.legend .red').textContent='● Seu time'
+  document.querySelector('.legend .tag').textContent='◎ Kha’Zix'
+}
 events.sort((a,b)=>a.t-b.t)
 const end = frames.at(-1).t
 const blue='#55e4ee', red='#ff827d', gold='#ffd38a'
+const [ahead,behind]=kha?[red,blue]:[blue,red]
 const teamColor = team => team===100 ? blue : red
 const time = t => String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')
 const amount = value => (value>0?'+':'')+Math.round(value).toLocaleString('pt-BR')
@@ -132,27 +162,29 @@ for(const e of events){
   e.target = e.victimId?nameOf(e.victimId):e.monsterType?monsters[e.monsterType]:e.buildingType==='TOWER_BUILDING'?'Torre':'Inibidor'
   e.label = nameOf(e.killerId)+' → '+e.target
 }
-for(const f of frames) f.balance=f.p.reduce((sum,p,i)=>sum+(i<5?1:-1)*p[2],0)
+for(const f of frames) f.balance=f.p.reduce((sum,p,i)=>sum+(players[i].team===players[playerId-1].team?1:-1)*p[2],0)
 const windows=frames.slice(3).map((b,i)=>{
   const a=frames[i]
   return {start:a.t,end:b.t,delta:b.balance-a.balance,cross:a.balance>0 && b.balance<0}
 }).sort((a,b)=>a.delta-b.delta)
-const moments=[windows[0],windows.find(w=>w.cross),windows.at(-1)]
+const moments=[windows[0],windows.find(w=>w.cross&&w!==windows[0]),windows.at(-1)]
 const titles=['Maior queda','Perda da liderança','Maior recuperação']
 const buttons=byId('moments')
 moments.forEach((w,i)=>{
   const b=document.createElement('button')
-  b.innerHTML='<div class="row"><span>'+titles[i]+'</span><b style="color:'+(w.delta>0?blue:red)+'">'+amount(w.delta)+'</b></div><div class="dim">'+time(w.start)+' – '+time(w.end)+'</div>'
+  b.innerHTML='<div class="row"><span>'+titles[i]+'</span><b style="color:'+(w.delta>0?ahead:behind)+'">'+amount(w.delta)+'</b></div><div class="dim">'+time(w.start)+' – '+time(w.end)+'</div>'
   b.onclick=()=>choose(w,true)
   buttons.append(b)
 })
 const whole={start:0,end}
 const seek=byId('seek'), feed=byId('feed'), list=byId('list'), focusSelect=byId('focus')
 for(const p of players) focusSelect.add(new Option(p.name,p.id))
-let clip, t=0, playing=false, current=-1, auto=true, focusId=0
+let clip, t=0, playing=false, current=-1, auto=true, focusId=kha?playerId:0
+focusSelect.value=focusId
 function play(active){
   playing=active
-  byId('play').textContent=playing?'Ⅱ Pausar':'▶ Assistir'
+  byId('play').classList.toggle('playing',playing)
+  byId('play').lastChild.data=playing?'Pausar':'Assistir'
 }
 function choose(w,active){
   offsets.clear()
@@ -170,7 +202,7 @@ function choose(w,active){
     button.dataset.index=i
     const assists=(e.assistingParticipantIds || []).filter(id=>players[id-1].team===e.team)
     const portrait=(id,role)=>'<img class="'+role+'" src="'+artwork[nameOf(id).toLowerCase()]+'" alt="'+nameOf(id)+'">'
-    const icon=e.camp?.marker.icon || ({AIR_DRAGON:'dragon_cloud',HEXTECH_DRAGON:'dragon_hextech',WATER_DRAGON:'dragon_ocean',HORDE:'grub',BARON_NASHOR:'baron',RIFTHERALD:'riftherald',TOWER_BUILDING:'tower',INHIBITOR_BUILDING:'inhibitor'})[e.monsterSubType || e.monsterType || e.buildingType]
+    const icon=e.camp?.marker.icon || ({AIR_DRAGON:'dragon_cloud',EARTH_DRAGON:'dragon_mountain',CHEMTECH_DRAGON:'dragon_chemtech',HEXTECH_DRAGON:'dragon_hextech',WATER_DRAGON:'dragon_ocean',HORDE:'grub',BARON_NASHOR:'baron',RIFTHERALD:'riftherald',TOWER_BUILDING:'tower',INHIBITOR_BUILDING:'inhibitor'})[e.monsterSubType || e.monsterType || e.buildingType]
     const target=e.victimId?portrait(e.victimId,'victim'):'<img class="objective" data-icon="'+icon+(e.teamId || '')+'" src="'+(structures.get(icon+e.teamId)?.toDataURL() || artwork[icon])+'" alt="'+e.target+'">'
     const neutral=e.team===300
     const tint=neutral?'#98733780':e.team===100?'#1768a880':'#ae364780'
@@ -200,6 +232,22 @@ seek.oninput=()=>jump(+seek.value)
 function toggle(){
   if(t>=clip.end)t=clip.start
   play(!playing)
+  for(const effect of byId('play').getAnimations({subtree:true})){
+    if(effect.id==='discharge')effect.cancel()
+  }
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    byId('play').animate([
+      {filter:'brightness(1)'},
+      {filter:'brightness(1.55) drop-shadow(0 0 7px #36efff)',offset:.25},
+      {filter:'brightness(1)'}
+    ],{id:'discharge',pseudoElement:'::after',duration:480})
+    byId('play').querySelectorAll('path').forEach((ray,i)=>ray.animate([
+      {transform:'scale(.04,.3)',opacity:0},
+      {transform:'scale(.82,.85)',opacity:.9,offset:.23},
+      {transform:'scale(1,1)',opacity:.5,offset:.43},
+      {transform:'scale(1.1,1.25)',opacity:0}
+    ],{id:'discharge',duration:530+i*65,delay:120+i*38}))
+  }
 }
 byId('play').onclick=toggle
 document.onkeydown=e=>{
@@ -342,7 +390,7 @@ function graph(balance){
   path(c,[[10,y(0)],[w-10,y(0)]],'#52616c',1)
   for(const f of frames.slice(1)){
     const a=frames[frames.indexOf(f)-1]
-    path(c,[[x(a.t),y(a.balance)],[x(f.t),y(f.balance)]],f.balance>0?blue:red,2.5)
+    path(c,[[x(a.t),y(a.balance)],[x(f.t),y(f.balance)]],f.balance>0?ahead:behind,2.5)
   }
   c.font='11px system-ui'
   c.fillStyle='#b4c1c6'
@@ -375,7 +423,7 @@ const overlay=document.createElement('canvas')
 overlay.width=nav.width
 overlay.height=nav.height
 function drawNavigation(c,project){
-  const j=(focusId || 2)-1
+  const j=(focusId || playerId)-1
   const player=players[j]
   if(overlay.dataset.team!==String(player.team)){
     const layer=overlay.getContext('2d')
@@ -508,7 +556,7 @@ function draw(dt,now){
     path(c,trail.map(project),teamColor(players[j].team)+'bb',2)
   }
   c.setLineDash([])
-  const units=players.filter(p=>frame.points[p.id-1] && (debugLegend.hidden || p.id===(focusId || 2))).map(p=>({...p,pos:project(frame.points[p.id-1])}))
+  const units=players.filter(p=>frame.points[p.id-1] && (debugLegend.hidden || p.id===(focusId || playerId))).map(p=>({...p,pos:project(frame.points[p.id-1])}))
   const radius=w<450?11:15
   for(const p of units){
     const offset=offsets.get(p.id) || [0,0]
@@ -541,7 +589,7 @@ function draw(dt,now){
     const color=teamColor(p.team)
     path(c,[[x,y],[px,py]],color,1)
     circle(c,x,y,2,color)
-    if(p.id===2 || p.id===focusId)circle(c,px,py,radius+4+Math.sin(now/240),gold,1.6)
+    if(p.id===playerId || p.id===focusId)circle(c,px,py,radius+4+Math.sin(now/240),gold,1.6)
     c.shadowBlur=12
     c.shadowColor=color
     circle(c,px,py,radius,'#07151d')
@@ -557,7 +605,7 @@ function draw(dt,now){
       c.drawImage(portrait,px-radius,py-radius,radius*2,radius*2)
       c.restore()
     }else c.fillText(p.name.slice(0,2),px,py+4)
-    if(w>440 || p.id===focusId || p.id===2){
+    if(w>440 || p.id===focusId || p.id===playerId){
       c.font='bold 11px system-ui'
       c.lineWidth=3
       c.strokeStyle='#071319'
@@ -613,11 +661,13 @@ function draw(dt,now){
   }
   byId('clock').textContent=time(t)
   byId('score').textContent=amount(frame.balance)
-  byId('score').style.color=frame.balance<0?red:blue
+  byId('score').style.color=frame.balance<0?behind:ahead
   seek.value=t
   graph(frame.balance)
 }
-choose(moments[0],false)
+const startAt=new URLSearchParams(location.hash.slice(1)).get('t')
+choose(startAt===null?moments[0]:whole,false)
+if(startAt!==null && +startAt>=0 && +startAt<=end)jump(+startAt)
 let previous=performance.now()
 function animate(now){
   const dt=Math.max(0,Math.min((now-previous)/1000,.1))

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="metal" x2=".2" y2="1">
+      <stop stop-color="#ffefbf"/><stop offset=".2" stop-color="#ceaa63"/>
+      <stop offset=".56" stop-color="#84602f"/><stop offset=".88" stop-color="#e9c27a"/><stop offset="1" stop-color="#775022"/>
+    </linearGradient>
+    <radialGradient id="stone" cx=".7" cy=".81" r=".82">
+      <stop stop-color="#29eeff"/><stop offset=".34" stop-color="#009cb4"/>
+      <stop offset=".75" stop-color="#00405c"/><stop offset="1" stop-color="#021521"/>
+    </radialGradient>
+    <clipPath id="lens"><circle cx="23" cy="24" r="16"/></clipPath>
+  </defs>
+  <style>
+    #pause{display:none}
+    #pause:target,#paused:target + #pause{display:inline}
+    #pause:target + g,#paused:target + #pause + g{display:none}
+    svg:has(#still:target,#paused:target) :is(#flow,#crest,#glow){animation:none}
+    @media(prefers-reduced-motion:no-preference){
+      #flow{animation:drift 3.6s linear infinite}
+      #crest{animation:drift 2.4s linear infinite reverse}
+      #glow{animation:swirl 4.7s ease-in-out infinite alternate;transform-origin:23px 24px}
+    }
+    @keyframes drift{to{transform:translateX(-48px)}}
+    @keyframes swirl{from{transform:rotate(-35deg);opacity:.45}to{transform:rotate(210deg);opacity:1}}
+  </style>
+  <circle cx="23" cy="24" r="20" fill="#030c17" stroke="#02060a" stroke-width="2"/>
+  <circle cx="23" cy="24" r="18" fill="#040e15" stroke="url(#metal)" stroke-width="2"/>
+  <circle cx="23" cy="24" r="16" fill="url(#stone)" stroke="#40c5df" stroke-width=".7"/>
+  <g clip-path="url(#lens)">
+    <ellipse id="glow" cx="19" cy="17" rx="13" ry="8" fill="#10edff" filter="blur(4px)"/>
+    <g transform="rotate(24 23 24)" filter="blur(1.4px)"><g id="flow">
+      <path fill="#008fff" opacity=".55" d="M0 19q12-16 24 0t24 0t24 0t24 0v19H0Z"/>
+      <path fill="#1beaff" opacity=".65" d="M0 23q12-14 24 0t24 0t24 0t24 0q-12 23-24 0t-24 0t-24 0t-24 0"/>
+    </g></g>
+    <g transform="rotate(-32 23 24)" filter="blur(.65px)">
+      <path id="crest" fill="#a8ffff" opacity=".9" d="M0 24q12-9 24 0t24 0t24 0t24 0q-12 14-24 0t-24 0t-24 0t-24 0"/>
+    </g>
+  </g>
+  <g id="still"/><g id="paused"/>
+  <g id="pause" style="filter:drop-shadow(0 1px 1px #001828) drop-shadow(0 0 1px #001828)"><path fill="#fff3d9" d="M17 16h4v16h-4zM25 16h4v16h-4z"/></g>
+  <g style="filter:drop-shadow(0 1px 1px #001828) drop-shadow(0 0 1px #001828)"><path fill="#fff3d9" d="M18 15.5 32 24 18 32.5Z"/></g>
+</svg>

@@ -1,0 +1,68 @@
+@font-face{font-family:"Beaufort for LoL";src:url(beaufortforlol-bold.otf) format("opentype");font-weight:700;font-display:swap}
+@property --light{syntax:"<percentage>";inherits:true;initial-value:-25%}
+@property --mist{syntax:"<percentage>";inherits:false;initial-value:52%}
+h1,h2,.cta{font-family:"Beaufort for LoL",Georgia,serif;color:#f0e6d2;letter-spacing:.01em}
+.cta{
+  --emblem:url(emblema.svg);
+  --tip:16px;--notch:3px;
+  position:relative;display:inline-flex;align-items:center;justify-content:center;width:fit-content;transition:none;
+  height:40px;padding:0 26px 0 51px;border:1px solid #453d30;border-radius:0;
+  background:
+    radial-gradient(circle at 13px 50%,#030813 22px,transparent 23px),
+    linear-gradient(45deg,transparent 49%,#040b14 51%) right 4px top 3px/16px 16px no-repeat,
+    linear-gradient(135deg,transparent 49%,#040b14 51%) right 4px bottom 3px/16px 16px no-repeat,
+    linear-gradient(#1e2328,#1e2328) center/calc(100% - 8px) 32px no-repeat,#040b14;
+  font-size:13px;line-height:1;font-weight:700;letter-spacing:.095em;text-transform:uppercase;
+  text-shadow:0 1px 2px #000
+}
+.cta:before{
+  content:"";position:absolute;inset:3px 4px 3px 0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 17px 8px at var(--light) 0,#fff,#55fbff 28%,transparent),
+    radial-gradient(ellipse 9px 6px at calc(143% - var(--light)) 0,#96faff,transparent),
+    radial-gradient(ellipse 26px 10px at calc(125% - var(--light)) 100%,#eaffff,#02ceff99 42%,transparent),
+    linear-gradient(#0cb8b9,#006384);
+  clip-path:polygon(28px 0,calc(100% - var(--tip)) 0,100% 50%,calc(100% - var(--tip)) 100%,28px 100%,33px 85%,36px 68%,37px 50%,36px 32%,33px 15%,28px 0,
+    33px 2px,36px 16%,39px 32%,40px 50%,39px 68%,36px 84%,33px calc(100% - 2px),calc(100% - var(--tip) - 1px) calc(100% - 2px),calc(100% - var(--notch)) 50%,calc(100% - var(--tip) - 1px) 2px,33px 2px)
+}
+.cta:after{content:"";position:absolute;left:-12px;top:-5px;width:48px;height:48px;background:var(--emblem) center/contain no-repeat}
+.cta:is(:hover,:focus-visible){
+  color:#fff8eb;
+  background:
+    radial-gradient(circle at 13px 50%,#03121f 22px,transparent 23px),
+    radial-gradient(ellipse 38px 24px at right center,#00ddff65,transparent),
+    radial-gradient(ellipse 34% 13px at var(--mist) 92%,#16cfff67,transparent),
+    radial-gradient(ellipse 41% 21px at calc(127% - var(--mist)) 110%,#008abb88,transparent),
+    linear-gradient(#1b303c,#132430) center/calc(100% - 8px) 32px no-repeat,#030d1a;
+  box-shadow:inset 0 0 9px #00cdf73b,0 0 9px #00ccff25
+}
+.cta:is(:hover,:focus-visible):before{background-color:#063673;background-blend-mode:screen;filter:brightness(1.2)}
+.cta:is(:hover,:focus-visible):after{filter:brightness(1.18) drop-shadow(0 0 4px #16dcff)}
+.cta:active{
+  --tip:0px;--notch:1px;box-shadow:inset 0 0 20px #00dbff90;filter:brightness(1.25);
+}
+a.cta:active{
+  background:radial-gradient(ellipse 74% 160% at 85% -89%,transparent 90%,#44faff80 94%,transparent 98%),
+    radial-gradient(ellipse 80% 230% at 94% -136%,transparent 92%,#20ccdb80 95%,transparent 98%),#093446
+}
+.cta:active:after{filter:brightness(1.45) drop-shadow(0 0 7px #6cffff)}
+:focus-visible{outline:2px solid #70e6ed;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+  .cta,.cta:after{transition:box-shadow .2s,filter .18s}
+  .cta:before{transition:clip-path .14s ease-out}
+  .cta:is(:hover,:focus-visible){animation:mist 2.8s ease-in-out infinite alternate}
+  .cta:is(:hover,:focus-visible):before{animation:hextech 1.65s ease-in-out infinite alternate}
+}
+@keyframes mist{from{--mist:34%}to{--mist:82%}}
+@keyframes hextech{from{--light:23%}to{--light:102%}}
+@media(max-width:360px){
+  a.cta{font-size:12px;letter-spacing:.035em;padding-right:22px}
+}
+#play{min-width:151px;padding:0 20px 0 45px;margin-left:7px;isolation:isolate}
+#play.playing{--emblem:url(emblema.svg#pause)}
+@media(prefers-reduced-motion:reduce){
+  .cta{--emblem:url(emblema.svg#still)}
+  #play.playing{--emblem:url(emblema.svg#paused)}
+}
+#play svg{position:absolute;z-index:-1;inset:4px 5px 4px 12px;width:calc(100% - 17px);height:30px;pointer-events:none;filter:drop-shadow(0 0 3px #00dfff)}
+#play path{opacity:0;fill:#66faff;transform-origin:left center}

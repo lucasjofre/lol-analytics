@@ -1,5 +1,7 @@
 # AGENTS.md
 
+For visual changes to Entre filas, read and follow `.agents/skills/entre-filas-ui/SKILL.md`.
+
 ## Change discipline
 
 - Make the SMALLEST change that satisfies the request. Do not refactor,

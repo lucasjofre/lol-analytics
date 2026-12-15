@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Entre filas · Visão geral</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#090f17;--panel:#111b27;--line:#24313e;--sub:#a1afbf;--mint:#5ce4c5;--red:#ff828e;--gold:#f3c78c}
+body{margin:0;background:var(--bg);color:#f4f7fc;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+a,button,select{color:inherit;font:inherit;text-decoration:none;cursor:pointer}
+button,select{background:#192633;border:1px solid var(--line);padding:9px 13px;border-radius:10px}
+a,button{transition:background .14s,color .14s}
+a:hover,button:hover{color:var(--mint)}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.wrap,main{width:min(1110px,93%);margin:auto}
+header{background:#0d1621;border-bottom:1px solid var(--line)}
+.wrap,.row,nav,.inline,.tabs,.cta,.brand,.user{display:flex;align-items:center;gap:12px}
+.wrap,.row{justify-content:space-between}
+.wrap{height:76px}
+.brand{font-weight:780;font-size:21px;letter-spacing:-.9px;gap:9px}
+.brand svg{color:var(--mint);width:35px}
+nav{height:100%;gap:23px}
+nav a{height:100%;display:flex;align-items:center;gap:8px;color:var(--sub);font-size:14px;font-weight:600;border-bottom:3px solid transparent;padding:3px 3px 0}
+nav a[aria-current]{border-color:var(--gold);color:#f0e6d2;background:linear-gradient(transparent 45%,#c8aa6e20)}
+nav a[aria-current] .icon{color:var(--gold);filter:drop-shadow(0 0 5px #c8aa6e70)}
+.jungle{width:19px;vertical-align:middle;margin-right:4px}
+.icon{width:19px;height:19px;flex:none;vertical-align:middle}
+.user{font-weight:600;gap:9px;font-size:14px}
+.user b{border-radius:50%;background:#203b3b;color:var(--mint);display:grid;place-items:center;width:35px;height:35px}
+main{padding:34px 0 50px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(27px,3vw,36px);letter-spacing:-1.3px;line-height:1.18}
+h2{font-size:19px;letter-spacing:-.55px}
+h3{font-size:16px}
+small,.sub,time{color:var(--sub);font-size:13px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:24px;flex-wrap:wrap}
+.top p{margin-top:6px}
+.kicker{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:750;color:var(--sub)}
+.win,.link{color:var(--mint)}
+.loss{color:var(--red)}
+.link{font-weight:650;font-size:13px}
+.link:hover{text-decoration:underline}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;margin-bottom:20px}
+.panel{border:1px solid var(--line);border-radius:3px;padding:22px;background:var(--panel);min-width:0}
+.panel>.row:first-child{margin-bottom:12px}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(120deg,#132331,#142e34);padding:26px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:20px;min-height:310px}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#10202efa 5%,#10202ef5 33%,#10202e33 77%),linear-gradient(0deg,#06121c88,transparent);z-index:-1}
+.heroMap{position:absolute;width:71%;right:-9%;top:50%;transform:translateY(-50%);z-index:-2;background:#081824}
+.heroMap>img:first-child{width:100%;display:block;opacity:.65}
+.hero:has(.congregacao) .heroMap{filter:blur(3px);opacity:.45}
+.congregacao{position:absolute;inset:0 -7% 0 37%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 60% 45%,#b980edb0,#55277477 45%,transparent 72%);mask-image:linear-gradient(90deg,transparent,#000 32%)}
+.congregacao model-viewer{width:100%;height:175%;transform:translateY(-2%);mask-image:linear-gradient(#000 42%,transparent 59%)}
+.congregacao:after{content:"";position:absolute;inset:0 0 -14%;background:radial-gradient(ellipse at 50% 110%,#b497e259,transparent 48%),radial-gradient(circle at 27% 28%,#ffe5ad 1px,transparent 2px),radial-gradient(circle at 78% 43%,#ffdf97 1px,transparent 2px),radial-gradient(circle at 40% 72%,#edf 1px,transparent 2px),radial-gradient(circle at 64% 18%,#edf 1px,transparent 2px)}
+@keyframes nevoa{to{transform:translate(3%,-6%);opacity:.55}}
+@media(prefers-reduced-motion:no-preference){.congregacao:after{animation:nevoa 5s ease-in-out infinite alternate}}
+@media(max-width:520px),(min-width:761px) and (max-width:960px){
+.congregacao{inset:0 -16% 0 42%;mask-image:linear-gradient(90deg,transparent,#000 43%),linear-gradient(#000 35%,transparent 57%);mask-composite:intersect}
+.congregacao model-viewer{height:145%;transform:translateY(-9%)}
+}
+.heroMap .face{position:absolute;left:43%;top:57%;transform:translate(-50%,-50%);border:2px solid var(--mint);box-shadow:0 0 0 8px #5ce4c52a,0 0 0 22px #5ce4c515,0 5px 18px #06131c}
+.hero .kicker{display:flex;align-items:center;gap:10px}
+.pill{padding:4px 9px;border-radius:6px;font-size:11px;background:#ff828e1c;letter-spacing:.6px;font-weight:750;text-transform:uppercase}
+.pill.win{background:#5ce4c51c}
+.face{object-fit:cover;border-radius:50%;width:40px;height:40px;display:block;flex:none}
+.hero .inline>.face{height:64px;width:64px;border:2px solid #637084}
+.hero h2{font-size:30px;line-height:1.2}
+.hero .sub{color:#c4cfd9}
+.stats{display:flex;align-items:stretch;gap:20px}
+.stats div+div{border-left:1px solid #ffffff25;padding-left:20px}
+.stats b{font-size:20px;display:block;letter-spacing:-.6px}
+.stats small{display:block;font-size:12px}
+.ring{display:grid;place-content:center;text-align:center;width:130px;aspect-ratio:1;flex:none;border-radius:50%;background:radial-gradient(closest-side,var(--panel) 82%,transparent 84%),conic-gradient(var(--mint) var(--rate),var(--panel) 0 calc(var(--rate) + 1%),var(--red) 0 99%,var(--panel) 0)}
+.ring b{font-size:29px;letter-spacing:-1px;line-height:1.2}
+.summary{margin:22px 0;justify-content:space-evenly}
+.summary>div+div{display:grid;gap:10px;flex:1;max-width:180px}
+.summary .row{font-size:14px}
+.streak{display:flex;gap:5px;margin-top:8px}
+.streak a{font-size:12px;flex:1;text-align:center;border-radius:5px;padding:5px 0;font-weight:700;background:#ff828e20}
+.streak a.win{background:#5ce4c520}
+.streak a:hover{outline:1px solid currentColor}
+.game,.champ,.event{display:flex;align-items:center;gap:13px;padding:13px 2px;border-top:1px solid var(--line)}
+.game:hover,.champ:hover,.event:hover{background:#172435}
+.game>i{width:3px;background:currentColor;align-self:stretch;border-radius:4px}
+.game .name,.champ .name,.event span{flex:1}
+.game small,.champ small{display:block;font-size:12px}
+.game .metric{min-width:90px;text-align:right}
+.game .result{width:84px;text-align:right}
+.game .source{width:75px}
+.game strong,.champ strong{font-size:15px}
+.game>.icon,.champ>.icon,.event>.icon{width:16px;color:#8294a6}
+.champ{padding:18px 0}
+.champ .face{width:46px;height:46px}
+.bar{width:84px;height:5px;background:#273646;border-radius:8px;display:block;margin-top:6px;overflow:hidden}
+.bar i{background:var(--mint);height:100%;display:block}
+.sim{font-size:11px;color:var(--gold)}
+.footer{font-size:12px;text-align:center;color:var(--sub);padding:5px 0}
+.tabs{gap:4px;flex-wrap:wrap}
+.tabs button,.tabs a{padding:9px 14px;border-radius:2px;font-weight:600;font-size:14px;color:var(--sub);border:0;background:#131f2b}
+.tabs .on{background:#26282a;color:var(--gold);box-shadow:inset 0 -2px var(--gold)}
+.tabs button:hover,.tabs a:hover{color:white}
+.space{margin-bottom:20px}
+.back{display:inline-block;margin-bottom:18px}
+.chart{width:100%;display:block;margin-top:18px}
+.chart text{font:11px system-ui;fill:var(--sub)}
+.big{font-size:29px;font-weight:720;letter-spacing:-1px}
+input[type=range]{width:100%;accent-color:var(--mint);margin:15px 0 10px;cursor:pointer}
+.focus{display:block;padding:14px;margin-top:12px;background:#0a141e;border:1px solid var(--line);border-radius:12px}
+.focus.on{border-color:var(--mint)}
+.focus p{margin-top:5px}
+.map{position:relative;width:min(100%,460px);margin:18px auto 0;aspect-ratio:1;background:#080f16}
+.map>img{display:block;width:100%;opacity:.78}
+.map svg{position:absolute;inset:0;width:100%}
+.map a:hover circle,.map a:focus circle{fill:#cb415a}
+.event .face{width:30px;height:30px}
+.event time{color:var(--mint)}
+.panel p{margin:8px 0 12px}
+@media(max-width:930px){
+.grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+.panel{padding:16px}
+.game .metric.farm,.user span{display:none}
+nav{gap:12px}
+.stats{gap:12px}.stats div+div{padding-left:12px}
+.ring{width:104px}
+}
+@media(max-width:760px){
+main{padding:23px 0 calc(100px + env(safe-area-inset-bottom))}
+.wrap{height:61px}
+.brand{font-size:19px}.brand svg{width:29px}
+nav{position:fixed;bottom:0;background:#0d1621fa;border-top:1px solid var(--line);height:auto;left:0;right:0;z-index:9;gap:0;padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;flex-direction:column;gap:4px;font-size:11px;padding:12px 0 9px;border:0}
+nav .icon{width:21px;height:21px}
+.user span{display:block}
+.top{margin-bottom:17px}
+.top p{font-size:12px}
+select{font-size:13px;max-width:130px}
+.grid{grid-template-columns:100%;margin-bottom:12px}
+.hero{padding:20px;gap:16px;min-height:268px}
+.hero .inline>.face{width:53px;height:53px}
+.heroMap{width:92%;right:-27%}
+.heroMap .face{left:54%;top:46%;width:34px;height:34px}
+.hero:before{background:linear-gradient(90deg,#10202efc 2%,#10202ef0 38%,#10202e48 100%)}
+.stats b{font-size:17px}
+.summary{margin:12px 0}.summary>div+div{max-width:none}.ring{width:101px}
+.game,.event{gap:8px}
+.game .source{display:none}
+.game .result{width:auto}
+.game .metric{min-width:0}
+.game .face{width:34px;height:34px}
+.game strong,.champ strong,.game .result{font-size:13px}
+.tabs button,.tabs a{padding:9px 11px;font-size:13px}
+.panel h2{font-size:17px}
+.game .name small,.game .metric small{font-size:11px}
+}
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+}
+#entrada{position:fixed;inset:0;z-index:20;overflow:hidden;pointer-events:none;opacity:0;background:radial-gradient(ellipse,#653352 0%,#1b1429ee 40%,#050a13fa 80%)}
+#entrada.ativa{pointer-events:auto;opacity:1;transition:opacity .16s}
+#entrada model-viewer{width:100%;height:100%;transform-origin:50% 32%}
+#entrada.ativa model-viewer{transform:scale(1.65);transition:transform .85s cubic-bezier(.2,.55,.4,1)}
+#entrada svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;fill:none;stroke:#f8e7d6;stroke-width:.18;filter:drop-shadow(0 0 1.5px #f594db)}
+#entrada.ativa svg{animation:teia .43s .39s ease-out both}
+@keyframes teia{from{transform:scale(.025) rotate(-12deg);opacity:0}35%{opacity:1}to{transform:scale(1.15);opacity:.85}}
+</style>
+<link rel="stylesheet" href="hextech.css">
+<header><div class="wrap"><a href="#inicio" class="brand"><svg viewBox="0 0 36 36" fill="currentColor"><path d="M2 6h31L27 13H2zm0 10h22l-6 7H2zm0 10h13l-6 7H2z"/></svg>Entre filas</a><nav aria-label="Principal"></nav><div class="user"><b>L</b><span>Lucas <small>· BR1</small></span></div></div></header>
+<main></main>
+<div id="entrada" aria-hidden="true" inert>
+  <model-viewer loading="eager" animation-name="elise_spell3" interaction-prompt="none"></model-viewer>
+  <svg viewBox="-100 -100 200 200" preserveAspectRatio="xMidYMid slice">
+    <defs><path id="fio" d="M0 0V-155 M0-9Q2-7 3.44-8.31 M0-18Q4-14 6.89-16.63 M0-32Q7-25 12.25-29.56 M0-52Q11-41 19.9-48.04 M0-80Q17-63 30.61-73.91 M0-116Q24-90 44.39-107.17"/></defs>
+  </svg>
+</div>
+<script type="module" src="model-viewer.min.js"></script>
+<script src="imagens.js?v=3314429842"></script>
+<script src="partida.js"></script>
+<script src="navegacao.js"></script>
+<script>
+const paths={
+ analise:'M3 3v18h18M7 16l4-5 3 2 6-8m-5 0h5v5',
+ next:'m9 6 6 6-6 6',play:'M7 4v16l13-8z',back:'m15 6-6 6 6 6'
+}
+const clientIcons={
+ inicio:'<svg class="icon" aria-hidden="true" width="26" height="24" viewBox="0 0 26 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M20.5577 21.601C23.3399 19.3798 25.1224 15.9593 25.1224 12.1224C25.1224 5.42738 19.695 0 13 0C6.305 0 0.877625 5.42738 0.877625 12.1224C0.877625 15.9593 2.66018 19.3798 5.44231 21.601C6.04402 20.0168 8.40739 14.6938 13 14.6938C17.5926 14.6938 19.956 20.0168 20.5577 21.601ZM10.7959 11.4723C11.4483 11.8962 12.2154 12.1224 13 12.1224C14.0522 12.1224 15.0613 11.716 15.8053 10.9927C16.5494 10.2693 16.9673 9.28824 16.9673 8.26527C16.9673 7.5024 16.7347 6.75666 16.2987 6.12236C15.8628 5.48806 15.2432 4.99369 14.5182 4.70175C13.7933 4.40981 12.9956 4.33343 12.226 4.48226C11.4564 4.63108 10.7495 4.99844 10.1947 5.53787C9.63985 6.0773 9.262 6.76457 9.10892 7.51278C8.95584 8.26099 9.0344 9.03653 9.33468 9.74132C9.63496 10.4461 10.1435 11.0485 10.7959 11.4723Z" fill="currentColor"/></svg>',
+ partidas:'<svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.99961 13.5896C10.5342 13.5896 13.3996 10.7242 13.3996 7.18955C13.3996 3.65493 10.5342 0.789551 6.99961 0.789551C3.46499 0.789551 0.599609 3.65493 0.599609 7.18955C0.599609 10.7242 3.46499 13.5896 6.99961 13.5896ZM6.99961 11.761C9.52434 11.761 11.571 9.71428 11.571 7.18955C11.571 4.66482 9.52434 2.61812 6.99961 2.61812C4.47488 2.61812 2.42818 4.66482 2.42818 7.18955C2.42818 9.71428 4.47488 11.761 6.99961 11.761Z" fill="currentColor"/><path fill-rule="evenodd" clip-rule="evenodd" d="M6.08496 4.44678H6.99925L7.54783 6.64108L9.7421 7.18965V8.10393H6.99925L6.69447 7.49439L6.08496 7.18964V6.27537L6.08496 6.27536L6.08496 6.27536V4.44678Z" fill="currentColor"/></svg>',
+ campeoes:'<svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.9 4.89995C11.9 1.39995 7.00002 0.699951 7.00002 0.699951C7.00002 0.699951 2.10002 1.39995 2.10002 4.89995C2.10002 8.39995 2.24002 8.95995 1.40002 9.79995C1.40002 9.79995 2.03002 13.3 4.90002 13.3C4.90002 13.3 3.50002 11.9 4.90002 8.39995C4.90002 8.39995 2.80002 8.39995 3.50002 5.59995C4.04811 5.5702 4.5945 5.68365 5.08544 5.92912C5.57639 6.1746 5.99497 6.54363 6.30002 6.99995V10.5L7.00002 11.2L7.70002 10.5V6.99995C7.99532 6.53405 8.41208 6.15748 8.90545 5.91079C9.39882 5.66411 9.95012 5.55664 10.5 5.59995C11.2 8.39995 9.10002 8.39995 9.10002 8.39995C10.5 11.97 9.10002 13.3 9.10002 13.3C11.97 13.3 12.6 9.79995 12.6 9.79995C11.76 8.95995 11.9 8.39995 11.9 4.89995Z" fill="currentColor"/></svg>',
+}
+const icon=id=>clientIcons[id]||'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[id]+'"/></svg>'
+const face=name=>'<img class="face" alt="'+name+'" src="'+artwork[name.toLowerCase()]+'">'
+const pages={inicio:'Visão geral',partidas:'Partidas',campeoes:'Campeões',analise:'Análise'}
+const main=document.querySelector('main')
+const games=[
+ ['Elise',false,'42:33',10,8,7,225,'Selva'],
+ ['Ahri',true,'31:21',9,3,12,232,'Meio'],
+ ['Elise',true,'28:10',8,2,10,176,'Selva'],
+ ['Teemo',false,'36:50',5,8,4,249,'Topo'],
+ ['Karma',true,'24:12',1,2,19,33,'Suporte'],
+ ['Ahri',true,'33:02',11,5,9,251,'Meio'],
+ ['Elise',false,'30:46',4,6,8,160,'Selva'],
+ ['Elise',true,'26:18',7,1,11,167,'Selva'],
+ ['Teemo',true,'32:01',8,5,9,236,'Topo'],
+ ['Kha’Zix',true,'42:43',24,6,13,304,'Selva']
+].map(([name,win,time,k,d,a,cs,role],id)=>({id,name,win,time,k,d,a,cs,role,min:+time.split(':')[0]+time.slice(-2)/60}))
+games.splice(1,0,games.pop())
+const {players,events,frames}=match
+const fmt=n=>n.toLocaleString('pt-BR')
+const decimal=n=>n.toFixed(1).replace('.',',')
+const clock=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')
+const kills=events.filter(e=>e.victimId).sort((a,b)=>a.t-b.t)
+const champ=id=>players[id-1]?.name || 'Tropas'
+const gold=frames.map(f=>f.p.reduce((v,p,i)=>v+(i<5?1:-1)*p[2],0))
+const swings=gold.slice(3).map((g,i)=>({i,delta:g-gold[i]})).sort((a,b)=>a.delta-b.delta)
+const moments=[swings[0],swings.find(m=>gold[m.i]>0 && gold[m.i+3]<0),swings.at(-1)]
+const titles=['Maior queda','Perda da liderança','Maior recuperação']
+const sum=(arr,k)=>arr.reduce((n,g)=>n+g[k],0)
+const rate=arr=>Math.round(100*arr.filter(g=>g.win).length/arr.length)
+const kda=arr=>decimal((sum(arr,'k')+sum(arr,'a'))/Math.max(1,sum(arr,'d')))
+const replay=t=>'<a class="cta" href="replay.html#t='+t+'">Abrir replay · '+clock(t)+'</a>'
+const khaReplay=t=>'<a class="cta" href="replay.html?jogo=3314429842#t='+t+'">Abrir replay · '+clock(t)+'</a>'
+const filters=(items,current,base)=>'<div class="tabs">'+items.map((v,i)=>'<a class="'+(i===current?'on':'')+'" href="#'+base+'/'+i+'">'+v+'</a>').join('')+'</div>'
+const heading=(title,sub,extra='')=>'<div class="top"><div><h1>'+title+'</h1><p class="sub">'+sub+'</p></div>'+extra+'</div>'
+const foot='<div class="footer">Protótipo · Elise (42:33) e Kha’Zix (42:43) são partidas reais. As outras oito são simuladas.</div>'
+const link=(to,label)=>'<a class="link" href="#'+to+'">'+label+' ›</a>'
+function rows(arr){
+ return arr.map(g=>`<a class="game" href="#jogo/${g.id}"><i class="${g.win?'win':'loss'}"></i>${face(g.name)}
+ <div class="name"><strong>${g.name}</strong><small>${g.role}${g.id&&g.id!==9?' · Sim.':''}</small></div>
+ <div class="metric"><strong>${g.k} / ${g.d} / ${g.a}</strong><small>A / M / A</small></div>
+ <div class="metric farm"><strong>${decimal(g.cs/g.min)}</strong><small>CS/min</small></div>
+ <div class="result"><b class="${g.win?'win':'loss'}">${g.win?'Vitória':'Derrota'}</b><small>${g.time}</small></div>${icon('next')}</a>`).join('')
+}
+function champions(arr){
+ return [...new Set(arr.map(g=>g.name))].map(name=>arr.filter(g=>g.name===name)).sort((a,b)=>b.length-a.length).map(group=>{
+  const name=group[0].name
+  return `<a class="champ" href="#campeao/${name}/${arr.length}">${face(name)}<div class="name"><strong>${name}</strong><small>${group.length} ${group.length===1?'partida':'partidas'} · ${kda(group)} KDA</small></div><div><b>${rate(group)}%</b><span class="bar"><i style="width:${rate(group)}%"></i></span></div>${icon('next')}</a>`
+ }).join('')
+}
+function summary(arr){
+ const wins=arr.filter(g=>g.win).length
+ return `<section class="panel"><div class="row"><h2>Desempenho</h2><span class="sim">Amostra</span></div>
+ <div class="inline summary"><div class="ring" style="--rate:${rate(arr)}%"><b>${rate(arr)}%</b><small>Vitórias</small></div>
+ <div><div class="row"><b class="win">${wins} V</b><b class="loss">${arr.length-wins} D</b></div>
+ <div class="row"><small>KDA</small><b>${kda(arr)}</b></div>
+ <div class="row"><small>CS/min</small><b>${decimal(sum(arr,'cs')/sum(arr,'min'))}</b></div></div></div>
+ <div class="row"><small>Sequência</small><small>Mais recente →</small></div>
+ <div class="streak">${arr.slice().reverse().map(g=>`<a href="#jogo/${g.id}" aria-label="${g.name} · ${g.time}" class="${g.win?'win':'loss'}">${g.win?'V':'D'}</a>`).join('')}</div></section>`
+}
+function hero(g,detail=false){
+ const destaque=!detail&&g.name==='Elise'
+ return `<section class="panel hero"><div class="heroMap" aria-hidden="true"><img src="original-hd.svg" alt="">${destaque?'':face(g.name)}</div>
+ ${destaque?'<div class="congregacao" aria-hidden="true" inert><model-viewer src="models/elise/elise-congregacao.glb" animation-name="elise_idle1" animation-crossfade-duration="600" camera-orbit="-12deg 84deg auto" interaction-prompt="none"></model-viewer></div>':''}
+ <div class="kicker">${g.id&&g.id!==9?'Simulação':detail?'Partida real':'Última partida'}<span class="pill ${g.win?'win':'loss'}">${g.win?'Vitória':'Derrota'}</span></div>
+ <div class="inline">${face(g.name)}<div><h2>${g.name}</h2><div class="sub">${g.role==='Selva'?'<img class="jungle" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2234%22%20height%3D%2234%22%20viewBox%3D%220%200%2034%2034%22%3E%3Cpath%20class%3D%22active%22%20fill%3D%22%23c8aa6e%22%20fill-rule%3D%22evenodd%22%20d%3D%22M25%2C3c-2.128%2C3.3-5.147%2C6.851-6.966%2C11.469A42.373%2C42.373%2C0%2C0%2C1%2C20%2C20a27.7%2C27.7%2C0%2C0%2C1%2C1-3C21%2C12.023%2C22.856%2C8.277%2C25%2C3ZM13%2C20c-1.488-4.487-4.76-6.966-9-9%2C3.868%2C3.136%2C4.422%2C7.52%2C5%2C12l3.743%2C3.312C14.215%2C27.917%2C16.527%2C30.451%2C17%2C31c4.555-9.445-3.366-20.8-8-28C11.67%2C9.573%2C13.717%2C13.342%2C13%2C20Zm8%2C5a15.271%2C15.271%2C0%2C0%2C1%2C0%2C2l4-4c0.578-4.48%2C1.132-8.864%2C5-12C24.712%2C13.537%2C22.134%2C18.854%2C21%2C25Z%22%2F%3E%3C%2Fsvg%3E">':''}${g.role} · ${g.time}</div></div></div>
+ <div class="stats"><div><b>${g.k} / ${g.d} / ${g.a}</b><small>Abates / Mortes / Assist.</small></div><div><b>${g.cs}</b><small>Farm</small></div><div><b>${decimal(g.cs/g.min)}</b><small>CS/min</small></div></div>
+ ${detail?(g.id===9?khaReplay(0):g.id?link('campeao/'+g.name,'Ver campeão'):replay(0)):'<a class="cta" href="#jogo/0">Explorar partida</a>'}</section>`
+}
+function activity(arr){
+ return `<section class="panel"><div class="row"><h2>Partidas recentes</h2>${link('partidas','Ver todas')}</div>${rows(arr.slice(0,4))}</section>`
+}
+function eventRows(arr){
+ return arr.map(e=>{
+  const name=e.victimId?champ(e.victimId):e.buildingType?(e.buildingType==='TOWER_BUILDING'?'Torre':'Inibidor'):({DRAGON:'Dragão',RIFTHERALD:'Arauto',HORDE:'Vastilarva',BARON_NASHOR:'Barão'})[e.monsterType]
+  return `<a class="event" href="replay.html#t=${e.t}"><time>${clock(e.t)}</time>${e.killerId?face(champ(e.killerId)):''}<span>${e.killerTeamId===300?'Objetivo neutro':champ(e.killerId)} → ${name}</span>${icon('play')}</a>`
+ }).join('') || '<p class="sub">Nenhum evento neste intervalo.</p>'
+}
+function points(selected){
+ return moments.map((m,i)=>`<a class="focus ${selected===i?'on':''}" href="#analise/viradas/${i}"><div class="row"><b>${titles[i]}</b><b class="${m.delta>0?'win':'loss'}">${m.delta>0?'+':''}${fmt(m.delta)}</b></div><small>${clock(frames[m.i].t)} – ${clock(frames[m.i+3].t)} · ouro</small></a>`).join('')
+}
+function analysis(tab,index){
+ const tabs=[['viradas','Viradas'],['mapa','Mapa de risco'],['lutas','Lutas']]
+ let body=heading('Análise','Elise · Selva · 42:33 · Partida real')+'<div class="tabs space">'+tabs.map(([id,label])=>'<a href="#analise/'+id+'" class="'+(tab===id?'on':'')+'">'+label+'</a>').join('')+'</div>'
+ if(tab==='mapa'){
+  const allDeaths=kills.filter(e=>e.victimId===2)
+  const deaths=allDeaths.filter(e=>!index || (index===1?e.t<1200:e.t>=1200))
+  body+=`<div class="grid"><section class="panel"><div class="row"><h2>Onde você morreu?</h2><small>${deaths.length} mortes</small></div>${filters(['Tudo','Até 20 min','20+ min'],index,'analise/mapa')}
+  <div class="map"><img src="original-hd.svg" alt="Mapa da partida"><svg viewBox="0 0 320 320">${deaths.map((e,k)=>{
+    const x=320*(e.position.x-nav.x)/(nav.width*nav.size),y=320-320*(e.position.y-nav.y)/(nav.height*nav.size)
+    const [dx,dy]=[[-30,-21],[-34,4],[0,26],[28,-8],[21,-15],[22,23],[-24,14],[0,-40]][allDeaths.indexOf(e)]
+    return `<a href="replay.html#t=${e.t}" aria-label="${clock(e.t)} · ${champ(e.killerId)}"><path d="M${x} ${y}l${dx} ${dy}" stroke="#ffabb2" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="3" fill="#ff828e"/><circle cx="${x+dx}" cy="${y+dy}" r="12" fill="#571e30" stroke="#ff828e" stroke-width="2"/><text x="${x+dx}" y="${y+dy+4}" fill="white" text-anchor="middle" font-size="12" font-weight="bold">${k+1}</text></a>`
+  }).join('')}</svg></div></section>
+  <section class="panel"><h2>Mortes de Elise</h2><p class="sub">Toque no ponto ou no horário para rever o abate.</p>${eventRows(deaths)}</section></div>`
+ }else if(tab==='lutas'){
+  const fight=kills.filter(e=>e.t>=1670 && e.t<=1684)
+  const end=fight.at(-1).t, seconds=[30,60,90][index]
+  const after=events.filter(e=>e.t>end && e.t<=end+seconds && !e.victimId)
+  body+=`<div class="grid"><section class="panel"><div class="row"><h2>Luta no meio</h2><small>27:50 – 28:03</small></div>
+  <div class="big"><span class="win">1</span> × <span class="loss">3</span></div><p class="sub">Abates do seu time e do adversário</p>
+  ${eventRows(fight)}<br>${replay(1665)}</section><section class="panel"><h2>Depois da luta</h2><p class="sub">Objetivos e estruturas nos segundos seguintes.</p>
+  ${filters(['30 s','60 s','90 s'],index,'analise/lutas')}<p class="big loss">${after.filter(e=>e.teamId===100).length} torres perdidas</p>${eventRows(after)}</section></div>`
+ }else{
+  const m=moments[index],start=frames[m.i].t,end=frames[m.i+3].t
+  const x=i=>20+460*frames[i].t/frames.at(-1).t
+  const path=gold.map((v,i)=>x(i)+','+(80-v/170)).join(' ')
+  body+=`<div class="grid"><section class="panel"><div class="row"><h2>Vantagem de ouro</h2><small>Seu time</small></div>
+  <div class="big ${m.delta<0?'loss':'win'}">${m.delta>0?'+':''}${fmt(m.delta)} <small>em 3 minutos</small></div>
+  <svg class="chart" viewBox="0 0 500 202" role="img" aria-label="Saldo de ouro ao longo da partida"><defs><linearGradient id="line" x1="0" y1="0" x2="0" y2="160" gradientUnits="userSpaceOnUse"><stop offset=".5" stop-color="#5ce4c5"/><stop offset=".5" stop-color="#ff828e"/></linearGradient></defs>
+  <path stroke="#31404f" d="M20 25H480M20 80H480M20 135H480"/><rect x="${x(m.i)}" width="${x(m.i+3)-x(m.i)}" y="8" height="165" fill="#ffcd792d" stroke="#edbf76"/>
+  <polyline points="${path}" fill="none" stroke="url(#line)" stroke-width="3" stroke-linejoin="round"/>
+  ${[0,10,20,30,40].map(i=>`<text x="${x(i)}" y="192" text-anchor="middle">${i}m</text>`).join('')}</svg>
+  ${replay(start)}<p class="sub">Eventos do trecho selecionado</p>${eventRows(events.filter(e=>e.t>=start && e.t<=end))}</section>
+  <section class="panel"><h2>Momentos-chave</h2><p class="sub">Escolha um trecho para comparar a variação de ouro.</p>${points(index)}</section></div>`
+ }
+ return body
+}
+function render(){
+ const [page='inicio',arg,third]=location.hash.slice(1).split('/').filter(Boolean)
+ const active=page==='jogo'?'partidas':page==='campeao'?'campeoes':page
+ document.querySelector('nav').innerHTML=Object.entries(pages).map(([id,name])=>`<a href="#${id}" ${active===id?'aria-current="page"':''}>${icon(id)}${name}</a>`).join('')
+ document.title='Entre filas · '+pages[active]
+ const n=arg==='5'?5:10,arr=games.slice(0,n)
+ const range='<select aria-label="Período" onchange="location.hash=\'inicio/\'+this.value"><option value="10">10 partidas</option><option value="5" '+(n===5?'selected':'')+'>5 partidas</option></select>'
+ let body=''
+ if(page==='inicio'){
+  body=heading('Visão geral','Seu desempenho no Rift',range)+`<div class="grid">${hero(games[0])}${summary(arr)}</div><div class="grid">${activity(arr)}<section class="panel"><div class="row"><h2>Campeões</h2>${link('campeoes','Ver todos')}</div>${champions(arr)}</section></div>`
+ }else if(page==='partidas'){
+  const filter=Number(arg)||0,group=games.filter(g=>!filter || (filter===1?g.win:!g.win))
+  body=heading('Partidas','Histórico de partidas · '+group.length+' resultados',filters(['Todas','Vitórias','Derrotas'],filter,'partidas'))+'<section class="panel">'+rows(group)+'</section>'
+ }else if(page==='campeoes'){
+  body=heading('Campeões','Por frequência nas últimas 10 partidas')+'<div class="grid"><section class="panel">'+champions(games)+'</section>'+summary(games)+'</div>'
+ }else if(page==='campeao'){
+  const group=games.slice(0,third==='5'?5:10).filter(g=>g.name===decodeURIComponent(arg))
+  if(!group.length){location.replace('#campeoes');return}
+  body='<a href="#campeoes" class="link back">‹ Campeões</a>'+heading(group[0].name,group[0].role+' · '+group.length+' no período')+'<div class="grid"><section class="panel">'+rows(group)+'</section>'+summary(group)+'</div>'
+ }else if(page==='jogo'){
+  const g=games.find(g=>String(g.id)===arg) || games[0]
+  body='<a href="#partidas" class="link back">‹ Partidas</a>'+heading('Resumo da partida',g.id===9?'BR1_3314429842 · Escolha alternada':g.id?'Dados simulados':'BR1_3314453300 · Escolha alternada')+'<div class="grid">'+hero(g,true)
+  if(g.id===9) body+=`<section class="panel"><div class="row"><h2>Seus números</h2>${link('campeao/Kha’Zix','Ver Kha’Zix')}</div>
+   <div class="stats"><div><b>59.119</b><small>Dano a campeões</small></div><div><b>24.076</b><small>Ouro</small></div><div><b>89</b><small>Visão</small></div></div>
+   <h2 class="space">Três abates em 14 segundos</h2><p class="sub">Reveja a luta de 38:48 a 39:02 pela câmera de Kha’Zix.</p>${khaReplay(2320)}</section></div>`
+  else body+=g.id?'<section class="panel"><h2>Partida de exemplo</h2><p class="sub">O replay e as análises estão disponíveis nas partidas reais.</p>'+link('jogo/0','Explorar partida real')+'</section></div>':'<section class="panel"><h2>Análise da partida</h2>'+[['viradas','Ponto de virada','Variações de ouro'],['mapa','Mapa de risco','8 mortes de Elise'],['lutas','Depois da luta','Objetivos e torres']].map(([id,title,info])=>`<a class="focus row" href="#analise/${id}"><div><b>${title}</b><br><small>${info}</small></div>${icon('next')}</a>`).join('')+'</section></div><section class="panel"><div class="row"><h2>Seus números</h2>'+link('campeao/Elise','Ver Elise')+'</div><div class="stats"><div><b>28.535</b><small>Dano a campeões</small></div><div><b>16.654</b><small>Ouro</small></div><div><b>68</b><small>Visão</small></div></div></section>'
+ }else if(page==='analise')body=analysis(['mapa','lutas'].includes(arg)?arg:'viradas',[1,2].includes(+third)?+third:0)
+ else {location.replace('#inicio');return}
+ main.innerHTML=body+foot
+ const elise=main.querySelector('.congregacao model-viewer')
+ if(elise&&!movimentoReduzido.matches){
+  elise.setAttribute('autoplay','')
+  elise.addEventListener('loop',({detail})=>{
+   if(detail.name===elise.animationName) elise.animationName='elise_idle'+(+detail.name.slice(-1)%3+1)
+  })
+  elise.closest('.hero').onpointermove=e=>{
+   const r=e.currentTarget.getBoundingClientRect()
+   if(e.pointerType==='mouse') elise.cameraOrbit=`${-18+12*(e.clientX-r.left)/r.width}deg ${81+6*(e.clientY-r.top)/r.height}deg auto`
+  }
+  elise.closest('.hero').onpointerleave=()=>elise.cameraOrbit='-12deg 84deg auto'
+ }
+ if(main.querySelector('a.cta[href^="replay.html#"]')&&!movimentoReduzido.matches) entrada3D.setAttribute('src','models/elise/elise-spell3.glb')
+ window.scrollTo(0,0)
+}
+const entrada=document.querySelector('#entrada'), entrada3D=entrada.querySelector('model-viewer')
+const movimentoReduzido=matchMedia('(prefers-reduced-motion:reduce)')
+entrada.querySelector('svg').insertAdjacentHTML('beforeend',Array.from({length:16},(_,i)=>`<use href="#fio" transform="rotate(${i*22.5})"/>`).join(''))
+main.addEventListener('click',e=>{
+ const link=e.target.closest('a.cta[href^="replay.html#"]')
+ if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||movimentoReduzido.matches||!entrada3D.loaded)return
+ e.preventDefault()
+ if(entrada.classList.contains('ativa'))return
+ entrada3D.currentTime=0
+ entrada3D.timeScale=1.7
+ entrada3D.play({repetitions:1})
+ entrada.classList.add('ativa')
+ setTimeout(()=>location.href=link.href,820)
+})
+window.addEventListener('pageshow',()=>entrada.classList.remove('ativa'))
+window.onhashchange=render
+render()
+</script>
+</html>

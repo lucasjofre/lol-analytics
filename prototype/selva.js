@@ -1,5 +1,5 @@
 // BR1_3314453300: cumulative jungle CS, XP, estimated epic CS for the interval.
-const farm = [
+const farm = kha ? khazix.farm : [
 [[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],
 [[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],
 [[0,341,0],[10,626,0],[0,682,0],[0,402,0],[0,402,0],[0,734,0],[8,501,0],[0,682,0],[0,362,0],[0,362,0]],
@@ -45,10 +45,10 @@ const farm = [
 [[0,22441,0],[178,18003,0],[0,17246,0],[4,17137,0],[0,16784,0],[16,26373,0],[298,28202,0],[0,20345,0],[11,19484,0],[4,15203,0]],
 [[0,23182,0],[178,18003,0],[0,17246,0],[4,17844,0],[0,16784,0],[16,26815,0],[298,28946,0],[0,21264,0],[11,20403,0],[4,16178,0]]
 ]
-const riverKills = [0, 4, 0, 0, 0, 1, 6, 0, 0, 1]
+const riverKills = kha ? khazix.riverKills : [0, 4, 0, 0, 0, 1, 6, 0, 0, 1]
 // Match-V5: enemyJungleMonsterKills, buffsStolen, totalEnemyJungleMinionsKilled (CS).
-const invasions = [[0,0,0],[1,1,4],[0,0,0],[0,0,0],[0,0,0],[3,0,6],[33,5,53],[2,0,0],[6,1,7],[0,0,0]]
-const openingLevels = {"2": [78.399, 122.525, 185.791], "7": [70.069, 120.25, 186.526]}
+const invasions = kha ? khazix.invasions : [[0,0,0],[1,1,4],[0,0,0],[0,0,0],[0,0,0],[3,0,6],[33,5,53],[2,0,0],[6,1,7],[0,0,0]]
+const openingLevels = kha ? khazix.openingLevels : {"2": [78.399, 122.525, 185.791], "7": [70.069, 120.25, 186.526]}
 
 const camps=markers.slice(30,44).map((marker,i)=>({
   marker, name:['Azul','Azul','Vermelho','Vermelho','Gromp','Lobos','Acuâminas','Krugues','Gromp','Lobos','Acuâminas','Krugues','Rio superior','Rio inferior'][i],
