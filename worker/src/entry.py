@@ -23,7 +23,9 @@ async def refresh(env):
     name, _, tag = env.RIOT_ID.partition("#")
     puuid = (await riot_get(env, f"/riot/account/v1/accounts/by-riot-id/{quote(name)}/{quote(tag)}"))["puuid"]
     ids = await riot_get(env, f"/lol/match/v5/matches/by-puuid/{puuid}/ids?count=10")
-    games = [summarize(await riot_get(env, f"/lol/match/v5/matches/{i}"), puuid) for i in ids]
+    # Data Dragon is public: plain fetch, so the Riot key is not sent to it
+    version = (await (await fetch("https://ddragon.leagueoflegends.com/api/versions.json")).json())[0]
+    games = [summarize(await riot_get(env, f"/lol/match/v5/matches/{i}"), puuid, version) for i in ids]
     await env.KV.put("summary", json.dumps(games))
 
 

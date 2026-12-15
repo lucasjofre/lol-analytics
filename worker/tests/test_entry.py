@@ -38,8 +38,10 @@ def riot(monkeypatch, make_match):
     ids = [f"BR1_{n}" for n in range(12)]
     calls = []
 
-    async def fake_fetch(url, headers):
+    async def fake_fetch(url, headers=None):
         calls.append((url, headers))
+        if url.endswith("/api/versions.json"):
+            return FakeRiotResponse(["16.24.1", "16.23.1"])
         if "by-riot-id/Humper/humpe" in url:
             return FakeRiotResponse({"puuid": PUUID})
         if f"by-puuid/{PUUID}/ids?count=10" in url:
@@ -65,12 +67,15 @@ def test_scheduled_stores_last_10_newest_first(env, riot):
     asyncio.run(handler.scheduled(None, None, None))
     games = json.loads(env.KV.data["summary"])
     assert [g["champion"] for g in games] == [f"BR1_{n}" for n in range(10)]
-    assert set(games[0]) == {"time", "champion", "result", "kills", "deaths", "assists", "cs_per_min"}
+    assert set(games[0]) == {"time", "champion", "result", "kills", "deaths", "assists", "cs_per_min", "icon",
+                             "opponent_icon", "kill_participation", "mode", "duration", "damage", "damage_share",
+                             "vision", "dragons", "barons", "multikill", "items"}
+    assert games[0]["icon"] == "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/BR1_0.png"
 
 
 def test_key_is_sent_only_as_riot_header(env, riot):
     asyncio.run(entry.refresh(env))
-    assert all(h == {"X-Riot-Token": KEY} for _, h in riot)
+    assert all(h == ({"X-Riot-Token": KEY} if ".api.riotgames.com" in url else None) for url, h in riot)
     assert not any(KEY in url for url, _ in riot)
 
 
@@ -99,7 +104,7 @@ def test_responses_and_storage_never_contain_the_key(env, riot):
 def test_refresh_fetches_then_returns_summary(env, riot):
     res = call(env, "/refresh")
     assert len(json.loads(res.body)) == 10
-    assert len(riot) == 12  # account + ids + 10 matches
+    assert len(riot) == 13  # account + ids + version + 10 matches
 
 
 def test_refresh_inside_cooldown_does_not_call_riot(env, riot):
@@ -114,7 +119,7 @@ def test_refresh_after_cooldown_calls_riot_again(env, riot):
     env.KV.data["refreshed_at"] = str(float(env.KV.data["refreshed_at"]) - entry.REFRESH_COOLDOWN - 1)
     riot.clear()
     call(env, "/refresh")
-    assert len(riot) == 12
+    assert len(riot) == 13
 
 
 def test_riot_failure_keeps_old_summary_and_hides_the_key(env, monkeypatch):

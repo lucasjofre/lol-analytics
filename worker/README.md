@@ -9,8 +9,12 @@ Riot Match-V5 and stores them in KV; the iOS widget reads them back.
 | `GET /summary` | the stored games as JSON (`[]` before the first run) |
 | `GET /refresh` | same as `/summary`, but refetches first - at most once per 60s, otherwise it just returns the stored games |
 
-Each game: `time` (UTC ISO, game start), `champion`, `result` (`win`/`loss`/`remake`),
-`kills`, `deaths`, `assists`, `cs_per_min`. Newest first.
+Each game: `time` (UTC ISO, game start), `champion`, `icon` (Data Dragon image URL),
+`result` (`win`/`loss`/`remake`), `kills`, `deaths`, `assists`, `cs_per_min`,
+`opponent_icon` (enemy in my role, `null` without roles), `kill_participation` and
+`damage_share` (0 to 1, of my team), `mode`, `duration` (seconds), `damage`, `vision`,
+`dragons` and `barons` (my team's), `multikill` (largest, 2 = double), `items` (image URLs).
+Newest first.
 
 `/summary` and `/refresh` are public (no token). The Riot key is only ever a
 Worker secret: it is not in `wrangler.toml`, not in KV, and not in any
