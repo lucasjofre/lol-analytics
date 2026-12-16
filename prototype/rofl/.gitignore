@@ -1,0 +1,9 @@
+*
+!.gitignore
+!HANDOFF.md
+!indexar.py
+!ler_replay.py
+!combate.py
+!canalizacoes.py
+!validar_combate.py
+!visao.py
